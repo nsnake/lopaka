@@ -46,7 +46,16 @@ export default defineConfig({
     },
     server: {
         https: true,
-        port: 3000,
-        host: '0.0.0.0',
+        port: 25001,
+        host: '::',
+        // Dev access to the local U8g2 font service (tools/font-service):
+        // with u8g2FontBase '/fonts' in public/config.js, catalog fonts are
+        // served same-origin through this proxy instead of hitting the CDN.
+        proxy: {
+            '/fonts': {
+                target: process.env.U8G2_FONT_SERVICE_URL || 'http://127.0.0.1:8787',
+                changeOrigin: true,
+            },
+        },
     },
 });

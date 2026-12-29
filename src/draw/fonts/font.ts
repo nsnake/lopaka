@@ -6,12 +6,15 @@ export enum FontFormat {
     FORMAT_BDF = 1,
     FORMAT_TTF = 2,
     FORMAT_GFX = 3,
+    FORMAT_U8G2C = 4,
 }
 
 export abstract class Font {
     fontReady: Promise<void>;
     protected fontLoaded: boolean = false;
     public title: string;
+    /** Exact C symbol of the font (for U8g2 .c fonts), used in generated code. */
+    public symbol?: string;
 
     constructor(
         protected source: TFontSource,
@@ -33,6 +36,14 @@ export abstract class Font {
                     reject(e);
                 });
         });
+    }
+
+    /**
+     * Code points in `text` that this font cannot render, or null when the
+     * font format does not support coverage checks.
+     */
+    missingCodePoints(text: string): number[] | null {
+        return null;
     }
 
     abstract loadFont(): Promise<void>;

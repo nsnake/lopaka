@@ -20,7 +20,7 @@ export class U8g2Parser extends AbstractParser {
                 case 'setFont':
                     {
                         const [font] = this.getArgs(call.args, defines, variables);
-                        currentFont = font.replace('_tr', '').replace('u8g2_font_', '').replace('u8g_font_', '');
+                        currentFont = font.replace(/_tr$/, '').replace('u8g2_font_', '').replace('u8g_font_', '');
                     }
                     break;
                 case 'u8g2_DrawXBMP':

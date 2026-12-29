@@ -63,6 +63,8 @@ declare type TPlatformFont = {
     file: TFontSource;
     options?: TFontSizes;
     format: number;
+    /** Exact C symbol for code generation (U8g2 .c fonts); falls back to naming convention. */
+    symbol?: string;
 };
 declare type TLayerImageData = {
     name: string;
@@ -85,6 +87,10 @@ interface Window {
     gtag: any;
     posthog: any;
     adsbygoogle: any;
+    LOPAKA_CONFIG?: {
+        /** Base URL serving U8g2 .c font files (font service or CDN). */
+        u8g2FontBase?: string;
+    };
 }
 
 declare type ELayerType =

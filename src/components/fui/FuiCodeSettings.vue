@@ -9,7 +9,7 @@ import Icon from '/src/components/layout/Icon.vue';
 import { PaintLayer } from '/src/core/layers/paint.layer';
 import imageTemplate from '/src/platforms/templates/lvgl/image.pug';
 import { TextLayer } from '/src/core/layers/text.layer';
-import { bdfSources, gfxSources } from '/src/draw/fonts/fontTypes';
+import { bdfSources, gfxSources, u8g2cFonts } from '/src/draw/fonts/fontTypes';
 import { FontFormat } from '/src/draw/fonts/font';
 import { applySavedCodeSettings } from './code-settings';
 
@@ -31,7 +31,13 @@ const fontsList = computed(() => {
     }[] = [
             ...gfxSources,
             ...bdfSources,
-            ...customFonts.value.filter((f) => f.format === FontFormat.FORMAT_GFX || f.format === FontFormat.FORMAT_BDF),
+            ...u8g2cFonts,
+            ...customFonts.value.filter(
+                (f) =>
+                    f.format === FontFormat.FORMAT_GFX ||
+                    f.format === FontFormat.FORMAT_BDF ||
+                    f.format === FontFormat.FORMAT_U8G2C
+            ),
         ];
     session.layersManager.layers
         // Collect fonts referenced by text and text area layers.
@@ -104,20 +110,29 @@ async function triggerDownload(url: string, filename: string) {
     }
 }
 
+function fontDownloadName(font): string {
+    const base = font.title ?? font.name;
+    if (font.format === FontFormat.FORMAT_U8G2C) {
+        return `${base.startsWith('u8g2_font_') ? base : `u8g2_font_${base}`}.c`;
+    }
+    return `${base}${font.format === FontFormat.FORMAT_BDF ? '.bdf' : '.h'}`;
+}
+
 async function getFontFile(url: string, font) {
     try {
         const response = await fetch(url);
         const blob = await response.blob();
         const downloadUrl = URL.createObjectURL(blob);
-        const filename = `${font.title ?? font.name}${font.format === FontFormat.FORMAT_BDF ? '.bdf' : '.h'}`;
-        triggerDownload(downloadUrl, filename);
+        triggerDownload(downloadUrl, fontDownloadName(font));
     } catch (error) {
         console.error('Error downloading file:', error);
     }
 }
 
 function downloadFont(font) {
-    if (typeof font.file === 'function') {
+    if (typeof File !== 'undefined' && font.file instanceof File) {
+        triggerDownload(URL.createObjectURL(font.file), fontDownloadName(font));
+    } else if (typeof font.file === 'function') {
         font.file().then((f) => {
             const blob = new Blob([f], { type: 'text/plain' });
             const url = URL.createObjectURL(blob);

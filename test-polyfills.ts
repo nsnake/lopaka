@@ -38,7 +38,8 @@ vi.mock('./src/draw/fonts/index.ts', () => ({
                 return 1;
             }
         });
-    }
+    },
+    invalidateFont: () => {}
 }));
 const getContextMock = (type: string) => {
     if (type !== '2d') {

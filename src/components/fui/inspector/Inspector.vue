@@ -121,6 +121,20 @@ const fontsUsed = computed(() => {
     return [...projectFonts, ...sessionFonts];
 });
 
+// Code points the active text layer's font cannot render (subset fonts such
+// as Chinese .c fonts silently drop glyphs, so surface them in the inspector).
+const missingGlyphs = computed(() => {
+    const layer = activeLayer.value;
+    if (!(layer instanceof TextLayer)) {
+        return [] as number[];
+    }
+    return layer.font?.missingCodePoints(layer.text) ?? [];
+});
+
+const missingGlyphsLabel = computed(() =>
+    missingGlyphs.value.map((cp) => 'U+' + cp.toString(16).toUpperCase().padStart(4, '0')).join(', ')
+);
+
 // Use a shared helper to keep modifier visibility logic testable.
 const shouldShowParam = (name: string, param: TLayerModifier) => {
     // Delegate the decision to the shared visibility helper.
@@ -566,6 +580,12 @@ watch(textEditMode, () => {
                                 :value="param.getVariable('text')"
                                 @change="onChangeVariable($event, param, 'text')"
                             />
+                            <div
+                                v-if="name === 'text' && missingGlyphs.length"
+                                class="text-xs text-amber-500 w-full mt-1"
+                            >
+                                Missing glyphs: {{ missingGlyphsLabel }}
+                            </div>
                         </template>
                         <div v-else-if="param.type == TModifierType.color">
                             <div

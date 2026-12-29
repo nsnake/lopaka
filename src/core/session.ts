@@ -1,6 +1,6 @@
 import { reactive, UnwrapRef } from 'vue';
 import { TPlatformFeatures } from 'src/platforms/platform';
-import { getFont, loadFont } from '../draw/fonts';
+import { getFont, invalidateFont, loadFont } from '../draw/fonts';
 import { VirtualScreen } from '../draw/virtual-screen';
 import { Editor } from '../editor/editor';
 import { applyColor, generateUID, imageDataToImage, imageToImageData, loadImageDataAsync, logEvent } from '../utils';
@@ -468,17 +468,32 @@ export async function loadAssetsFonts() {
     // TODO: load local fonts
 }
 
-export async function addCustomFont(asset) {
+/**
+ * Register a custom font from a cloud asset ({filename, url}) or a local
+ * File ({filename, file}). Local fonts live in-session only (no persistence
+ * yet); a .c source is registered as a U8g2 C font so its exact device
+ * variant (including Unicode/Chinese glyphs) is decoded.
+ */
+export async function addCustomFont(asset): Promise<TPlatformFont> {
     const session = useSession();
     const { customFonts } = session.state;
 
-    const fileName = asset.filename.substring(0, asset.filename.lastIndexOf('.')) || asset.filename;
-    const fileExtension = asset.filename.substring(asset.filename.lastIndexOf('.')).toLowerCase();
+    const rawName: string = asset.filename ?? asset.file?.name ?? '';
+    const dotIndex = rawName.lastIndexOf('.');
+    let fileName = dotIndex > 0 ? rawName.substring(0, dotIndex) : rawName;
+    const fileExtension = dotIndex >= 0 ? rawName.substring(dotIndex).toLowerCase() : '';
 
     let format;
     switch (fileExtension) {
         case '.bdf':
             format = FontFormat.FORMAT_BDF;
+            break;
+        case '.c':
+            format = FontFormat.FORMAT_U8G2C;
+            // Register U8g2 C fonts by their variant name (without the
+            // u8g2_font_ prefix) so generated code round-trips through the
+            // u8g2 parser; the exact C symbol is read from the font itself.
+            fileName = fileName.replace(/^u8g2_font_/, '');
             break;
         default:
             format = FontFormat.FORMAT_GFX;
@@ -489,12 +504,21 @@ export async function addCustomFont(asset) {
         .pop()
         .replace(/^[a-f0-9-]+\/[a-zA-Z0-9]+_/, '');
 
-    customFonts.push({
+    const entry: TPlatformFont = {
         name: fileName,
         title: fontTitle,
-        file: asset.url,
+        file: asset.file ?? asset.url,
         format: format,
-    });
+    };
+
+    const existingIndex = customFonts.findIndex((f) => f.name === entry.name);
+    if (existingIndex >= 0) {
+        invalidateFont(entry.name);
+        customFonts.splice(existingIndex, 1, entry);
+    } else {
+        customFonts.push(entry);
+    }
+    return entry;
 }
 
 export async function addCustomImage(

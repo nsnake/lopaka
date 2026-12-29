@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "font-service": "node tools/font-service/server.js",
     "test": "vitest --mode test --run",
     "test-dev": "vitest --mode test",
     "test-report": "vitest --coverage.enabled true --run",

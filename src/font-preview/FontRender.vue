@@ -26,7 +26,8 @@ onMounted(() => {
         for (let i = 32; i <= 126; i++) {
             glyphs.push(String.fromCharCode(i));
         }
-        const text = glyphs.join('');
+        // Include a Chinese sample; fonts without those glyphs simply skip them.
+        const text = glyphs.join('') + '你好中文预览';
         const size = props.font.getSize(null, text);
 
         const padding = Math.ceil(size.y / 2) * 2;

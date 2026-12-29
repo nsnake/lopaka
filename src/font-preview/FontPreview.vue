@@ -4,6 +4,7 @@ import FontRender from './FontRender.vue';
 import {ref} from 'vue';
 import {BDFFont} from '../draw/fonts/bdf.font';
 import {GFXFont} from '../draw/fonts/gfx.font';
+import {U8G2CFont} from '../draw/fonts/u8g2c.font';
 import {debugCanvas, truetype2gfx} from 'truetype2gfx';
 
 const u8g2Fonts = ref<BDFFont[]>([]);
@@ -20,6 +21,8 @@ const loadFonts = async () => {
             let font;
             if (file.name.endsWith('.bdf')) {
                 font = new BDFFont(file, file.name, null);
+            } else if (file.name.endsWith('.c')) {
+                font = new U8G2CFont(file, file.name, null);
             } else if (file.name.endsWith('.h')) {
                 font = new GFXFont(file, file.name, null);
             } else {

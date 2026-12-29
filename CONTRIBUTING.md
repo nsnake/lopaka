@@ -22,7 +22,7 @@ pnpm install
 pnpm dev
 ```
 
-The development server is configured for HTTPS on port 3000 (`https://localhost:3000`). Your browser may ask you to trust its local development certificate.
+The development server is configured for HTTPS on port 25001 (`https://localhost:25001`). Your browser may ask you to trust its local development certificate.
 
 To build the documentation and application:
 

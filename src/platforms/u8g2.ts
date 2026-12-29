@@ -2,7 +2,7 @@ import {getLayerProperties} from '../core/decorators/mapping';
 import {AbstractImageLayer} from '../core/layers/abstract-image.layer';
 import {AbstractLayer} from '../core/layers/abstract.layer';
 import {TextLayer} from '../core/layers/text.layer';
-import {bdfFonts} from '../draw/fonts/fontTypes';
+import {bdfFonts, u8g2cFonts} from '../draw/fonts/fontTypes';
 import {imgDataToXBMP, toCppVariableName} from '../utils';
 import {U8g2Parser} from './parsers/u8g2.parser';
 import {Platform} from './platform';
@@ -13,7 +13,7 @@ export class U8g2Platform extends Platform {
     public static id = 'u8g2';
     protected name = 'U8g2';
     protected description = 'U8g2';
-    protected fonts: TPlatformFont[] = [...bdfFonts];
+    protected fonts: TPlatformFont[] = [...bdfFonts, ...u8g2cFonts];
     protected parser: U8g2Parser = new U8g2Parser();
 
     protected currentTemplate: string = 'arduino';
@@ -82,8 +82,11 @@ export class U8g2Platform extends Platform {
                         props.imageName = varName;
                     }
                 } else if (layer instanceof TextLayer) {
-                    const fontName = `u8g2_font_${layer.font.title}`;
-                    props.fontName = `${fontName}_tr`;
+                    const fontDef = this.fonts.find((f) => f.name === layer.font.name);
+                    props.fontName =
+                        layer.font.symbol ??
+                        fontDef?.symbol ??
+                        `u8g2_font_${layer.font.title || layer.font.name}_tr`;
                 }
                 this.processLayerModifiers(layer, props);
                 props.color = this.packColor(layer.color);

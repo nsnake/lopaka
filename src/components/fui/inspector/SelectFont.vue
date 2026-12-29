@@ -5,6 +5,7 @@
 import { computed, ref, toRefs } from 'vue';
 import { logEvent } from '/src/utils';
 import { addCustomFont, useSession } from '/src/core/session';
+import { invalidateFont, loadFont } from '/src/draw/fonts';
 import Icon from '/src/components/layout/Icon.vue';
 import bdf2gfx from '/src/draw/fonts/bdf2gfx';
 import SelectFontWizard from './SelectFontWizard.vue';
@@ -30,7 +31,7 @@ const fontTypes = computed(() => {
         case 'micropython':
             return null;
         case 'u8g2':
-            return '.bdf';
+            return '.bdf,.c';
         default:
             return '.h, .bdf, .ttf, .otf, .woff';
     }
@@ -119,15 +120,26 @@ async function onFileChange(e: Event) {
 }
 
 async function uploadFont(fontFile) {
-    // TODO: add a local fonts support
-    // addCustomFont(asset);
-    isLoading.value = false;
-    closeWizard();
+    try {
+        const entry = await addCustomFont({ filename: fontFile.name, file: fontFile });
+        await loadFont(entry);
+        closeWizard();
+        onClick(entry);
+    } catch (e) {
+        customFonts.value = customFonts.value.filter((font) => font.file !== fontFile);
+        invalidateFont(fontFile.name);
+        session.state.warnings = [
+            `Unable to load font ${fontFile.name}. ${e?.message ?? e}. Please check if it matches GFX, BDF or U8g2 .c specs.`,
+        ];
+    } finally {
+        isLoading.value = false;
+    }
 }
 
 function deleteFont(fontToDelete) {
+    invalidateFont(fontToDelete.name);
     customFonts.value = customFonts.value.filter((font) => font.file !== fontToDelete.file);
-    // TODO: add a local fonts support
+    // Local fonts are kept in-session only (no persistence yet).
 }
 
 function showToast() {
@@ -174,11 +186,10 @@ function closeWizard() {
                 ref="fontsMenu"
                 class="menu menu-xs max-h-[75vh] overflow-x-hidden overflow-y-auto box-content bg-secondary block hidden"
             >
-                <!-- TODO: add support for local fonts
-                  <template v-if="fontTypes">
+                <template v-if="fontTypes">
                     <li>
                         <label class="relative">
-                            Import {{ platform === 'u8g2' ? 'BDF' : '' }} font...
+                            Import {{ platform === 'u8g2' ? 'BDF/.c' : '' }} font...
                             <div
                                 v-if="isLoading"
                                 class="loading loading-xs loading-spinner text-primary"
@@ -236,7 +247,7 @@ function closeWizard() {
                         </li>
                     </TransitionGroup>
                     <div class="divider h-1 py-0 my-1"></div>
-                </template> -->
+                </template>
                 <li
                     v-for="font in fonts"
                     :key="font.name"

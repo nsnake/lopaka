@@ -9,9 +9,25 @@ export class BDFFont extends Font {
     constructor(
         protected source: TFontSource,
         public name: string,
-        protected options: TFontSizes
+        protected options: TFontSizes,
+        format: FontFormat = FontFormat.FORMAT_BDF
     ) {
-        super(source, name, FontFormat.FORMAT_BDF, options);
+        super(source, name, format, options);
+    }
+
+    missingCodePoints(text: string): number[] | null {
+        if (!this.fontData) {
+            return null;
+        }
+        const {glyphs} = this.fontData;
+        const missing: number[] = [];
+        for (const ch of text) {
+            const cp = ch.codePointAt(0);
+            if (cp !== undefined && !glyphs.has(cp) && !missing.includes(cp)) {
+                missing.push(cp);
+            }
+        }
+        return missing;
     }
 
     async loadFont(): Promise<void> {

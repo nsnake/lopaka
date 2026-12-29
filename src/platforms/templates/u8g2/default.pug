@@ -67,9 +67,9 @@ each layer in layers
         when 'triangle'
             | @!{layer.uid};!{pad}u8g2.drawTriangle(@x1:!{layer.x1}, @y1:!{layer.y1}, @x2:!{layer.x2}, @y2:!{layer.y2}, @x3:!{layer.x3}, @y3:!{layer.y3});
         when 'string'
-            if layer.font != font
-                - font = layer.font
-                | !{pad}u8g2.setFont(u8g2_font_!{layer.font}_tr);
+            if layer.fontName != font
+                - font = layer.fontName
+                | !{pad}u8g2.setFont(!{layer.fontName});
                 |
             - let is_ascii = (s) => /^[\x00-\x7F]*$/.test(s)
             - var textContent = layer.isTextVariable ? layer.text : `"${layer.text}"`;
