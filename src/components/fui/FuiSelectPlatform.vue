@@ -18,7 +18,7 @@ watch(platform, async (val) => {
             for="library"
             class="fui-select__label pr-2"
         >
-            Library:
+            {{ $t('topbar.library') }}
         </label>
         <select
             id="library"

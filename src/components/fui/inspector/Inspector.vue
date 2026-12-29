@@ -24,6 +24,7 @@ import { ButtonLayer } from '/src/core/layers/button.layer';
 import { CheckboxLayer } from '/src/core/layers/checkbox.layer';
 import { shouldShowInspectorParam } from './inspector-params';
 import { logEvent } from '/src/utils';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
     readonly?: boolean;
@@ -32,6 +33,7 @@ const props = defineProps<{
 }>();
 
 const session = useSession();
+const { t } = useI18n();
 const { platform, immidiateUpdates, selectionUpdates } = toRefs(session.state);
 const { textEditMode, activeTool } = toRefs(session.editor.state);
 let lastUpdate = 0;
@@ -250,9 +252,7 @@ function onChange(event: Event, param: TLayerModifier, value?: any) {
                     session.virtualScreen.redraw();
                 })
                 .catch((e) => {
-                    session.state.warnings = [
-                        `Unable to load font. ${e}. Please check if it matches GFX or BDF specs.`,
-                    ];
+                    session.state.warnings = [t('inspector.fontLoadError', { error: `${e}` })];
                     session.unlock();
                 });
 
@@ -297,37 +297,37 @@ function deleteLayers() {
     }
 }
 
-const LABELS = {
-    font: 'Font',
-    fontSize: 'Size',
-    text: '',
-    inverted: 'Inverted (XOR)',
-    fill: 'Filled',
-    color: 'Fill',
-    overlay: 'Overlay',
-    alphaChannel: 'Alpha channel',
-    radius: 'R',
-    rx: 'RX',
-    ry: 'RY',
-    x: 'X',
-    y: 'Y',
-    x1: 'X1',
-    y1: 'Y1',
-    x2: 'X2',
-    y2: 'Y2',
-    w: 'W',
-    h: 'H',
-    backgroundColor: 'Back',
-    borderColor: 'Border',
-    borderWidth: 'BW',
-    checked: 'Checked',
-};
+const LABELS = computed(() => ({
+    font: t('inspector.labels.font'),
+    fontSize: t('inspector.labels.fontSize'),
+    text: t('inspector.labels.text'),
+    inverted: t('inspector.labels.inverted'),
+    fill: t('inspector.labels.fill'),
+    color: t('inspector.labels.color'),
+    overlay: t('inspector.labels.overlay'),
+    alphaChannel: t('inspector.labels.alphaChannel'),
+    radius: t('inspector.labels.radius'),
+    rx: t('inspector.labels.rx'),
+    ry: t('inspector.labels.ry'),
+    x: t('inspector.labels.x'),
+    y: t('inspector.labels.y'),
+    x1: t('inspector.labels.x1'),
+    y1: t('inspector.labels.y1'),
+    x2: t('inspector.labels.x2'),
+    y2: t('inspector.labels.y2'),
+    w: t('inspector.labels.w'),
+    h: t('inspector.labels.h'),
+    backgroundColor: t('inspector.labels.backgroundColor'),
+    borderColor: t('inspector.labels.borderColor'),
+    borderWidth: t('inspector.labels.borderWidth'),
+    checked: t('inspector.labels.checked'),
+}));
 
 // Provide tooltip text for inspector fields that need additional context.
-const TOOLTIPS = {
-    alphaChannel: 'Use alpha channel for RGB images',
-    overlay: 'Dim the layer and skip it from code generation'
-};
+const TOOLTIPS = computed(() => ({
+    alphaChannel: t('inspector.tooltips.alphaChannel'),
+    overlay: t('inspector.tooltips.overlay')
+}));
 
 // Watch for text edit mode trigger
 watch(textEditMode, () => {
@@ -381,7 +381,7 @@ watch(textEditMode, () => {
             class="pb-2"
             v-else
         >
-            Selected layers ({{ selectedLayersNumber }})
+            {{ $t('inspector.selectedLayers', { count: selectedLayersNumber }) }}
         </div>
         <AlignButtons
             v-if="!readonly"
@@ -552,7 +552,7 @@ watch(textEditMode, () => {
                                 v-if="isTextAreaTextParam(name, param)"
                                 ref="textInputRef"
                                 :disabled="readonly"
-                                placeholder="Enter text..."
+                                :placeholder="$t('inspector.enterText')"
                                 class="textarea textarea-bordered textarea-sm w-full leading-tight"
                                 :class="{ 'text-white': readonly }"
                                 :value="param.getValue()"
@@ -565,7 +565,7 @@ watch(textEditMode, () => {
                                 v-else
                                 ref="textInputRef"
                                 :disabled="readonly"
-                                placeholder="Enter text..."
+                                :placeholder="$t('inspector.enterText')"
                                 class="w-full pr-1"
                                 :class="{ 'text-white': readonly }"
                                 type="text"
@@ -584,7 +584,7 @@ watch(textEditMode, () => {
                                 v-if="name === 'text' && missingGlyphs.length"
                                 class="text-xs text-amber-500 w-full mt-1"
                             >
-                                Missing glyphs: {{ missingGlyphsLabel }}
+                                {{ $t('inspector.missingGlyphs', { glyphs: missingGlyphsLabel }) }}
                             </div>
                         </template>
                         <div v-else-if="param.type == TModifierType.color">
@@ -657,9 +657,9 @@ watch(textEditMode, () => {
         <Button
             v-if="!readonly"
             @click="mergeLayers"
-            title="Merge layers into a single bitmap"
+            :title="$t('inspector.mergeLayersTip')"
         >
-            Merge to Bitmap
+            {{ $t('inspector.mergeToBitmap') }}
         </Button>
     </div>
     <div
@@ -670,7 +670,7 @@ watch(textEditMode, () => {
             danger
             @click="deleteLayers"
         >
-            Delete
+            {{ $t('common.delete') }}
         </Button>
     </div>
 </template>

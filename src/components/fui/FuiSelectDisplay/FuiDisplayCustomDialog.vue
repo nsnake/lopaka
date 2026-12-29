@@ -26,13 +26,13 @@ function setCustomDisplay() {
 </script>
 <template>
     <div class="fui-display-custom-dialog">
-        <div class="font-bold text-lg pb-4">Set display size</div>
+        <div class="font-bold text-lg pb-4">{{ $t('topbar.setDisplaySize') }}</div>
         <div class="fui-form-row">
             <label
                 class="fui-form-label fui-form-column"
                 for="displayCustomWidth"
             >
-                Width:
+                {{ $t('common.width') }}
                 <input
                     class="fui-form-input fui-form-input__size"
                     type="number"
@@ -44,7 +44,7 @@ function setCustomDisplay() {
                 class="fui-form-label fui-form-column"
                 for="displayCustomWidth"
             >
-                Height:
+                {{ $t('common.height') }}
                 <input
                     class="fui-form-input fui-form-input__size"
                     type="number"
@@ -55,13 +55,11 @@ function setCustomDisplay() {
             </label>
         </div>
         <div class="buttons-bottom">
-            <Button @click="cancelPopup">Cancel</Button>
+            <Button @click="cancelPopup">{{ $t('common.cancel') }}</Button>
             <Button
                 @click="setCustomDisplay"
                 :success="true"
-            >
-                Save
-            </Button>
+            >{{ $t('common.save') }}</Button>
         </div>
     </div>
 </template>

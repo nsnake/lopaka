@@ -25,7 +25,7 @@ const emit = defineEmits<{
             v-if="value"
             class="text-primary cursor-pointer hover:opacity-80 bg-black hover:text-neutral-200 rounded-lg"
             @click="emit('update:value', false)"
-            title="Remove variable"
+            :title="$t('variable.removeVariable')"
         >
             <Icon
                 type="variable"
@@ -35,7 +35,7 @@ const emit = defineEmits<{
         <div
             class="text-neutral-700 cursor-pointer hover:opacity-80 bg-black hover:text-neutral-400 rounded-lg"
             @click="emit('update:value', true)"
-            title="Add variable"
+            :title="$t('variable.addVariable')"
             v-else
         >
             <Icon

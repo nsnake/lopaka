@@ -35,6 +35,7 @@ import { AbstractDrawingRenderer } from '../draw/renderers';
 import { SCALE_LIST } from '/src/const';
 import { syncProjectClipboard } from './project-clipboard';
 import { EditorActions } from './editor-actions';
+import { translate } from './i18n';
 
 const sessions = new Map<string, UnwrapRef<Session>>();
 let currentSessionId = null;
@@ -336,13 +337,13 @@ export class Session {
         const { states, warnings } = this.platforms[platform].importSourceCode(code);
         const fonts = [...this.platforms[platform].getFonts(), ...this.state.customFonts];
         if (states.length === 0) {
-            warnings.push(`Couldn't find any layer data.`);
+            warnings.push(translate('session.noLayerData'));
         }
         for (const state of states) {
             if (state.type == 'string' && state.font !== '') {
                 const layerFont = fonts.find((font) => font.name == state.font || font.title == state.font);
                 if (!layerFont) {
-                    warnings.push(`Font ${state.font} was not found. Resetting to default.`);
+                    warnings.push(translate('session.fontReset', { name: state.font }));
                     state.font = fonts[0].name;
                 } else {
                     state.font = layerFont.name;

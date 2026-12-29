@@ -49,7 +49,7 @@ onMounted(() => {
                 :style="{ backgroundColor: color }"
                 :class="{ selected: color.toLowerCase() === normalizedBrushColor }"
                 @click="selectColor(color)"
-                :aria-label="`Select brush color ${color}`"
+                :aria-label="$t('paint.selectBrushColor', { color })"
             ></button>
         </div>
         <label
@@ -60,7 +60,7 @@ onMounted(() => {
         >
             <div
                 class="tooltip tooltip-bottom"
-                data-tip="Paint color"
+                :data-tip="$t('paint.paintColorTip')"
             >
                 <!-- Keep the paint icon visible above the color swatch. -->
                 <Icon

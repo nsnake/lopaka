@@ -1,6 +1,7 @@
 import {mount} from '@vue/test-utils';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import FuiDisplayCustomDialog from './FuiDisplayCustomDialog.vue';
+import { i18n } from '../../../core/i18n';
 
 // Mock session to avoid localStorage dependencies
 vi.mock('../../../core/session', () => ({
@@ -20,6 +21,7 @@ describe('FuiDisplayCustomDialog', () => {
 
     it('renders a popup element', () => {
         const wrapper = mount(FuiDisplayCustomDialog, {
+            global: { plugins: [i18n] },
             customWidth: 123,
             customHeight: 123
         });
@@ -28,7 +30,7 @@ describe('FuiDisplayCustomDialog', () => {
     });
 
     it('emits a cancelPopup event when clicked cancel', async () => {
-        const wrapper = mount(FuiDisplayCustomDialog);
+        const wrapper = mount(FuiDisplayCustomDialog, { global: { plugins: [i18n] } });
         const cancelButton = wrapper.find('.btn.btn-outline');
         expect(cancelButton.exists()).toBe(true);
 
@@ -37,7 +39,7 @@ describe('FuiDisplayCustomDialog', () => {
     });
 
     it('emits a setCustomDisplay event when clicked save', async () => {
-        const wrapper = mount(FuiDisplayCustomDialog);
+        const wrapper = mount(FuiDisplayCustomDialog, { global: { plugins: [i18n] } });
         const saveButton = wrapper.find('.btn.btn-success');
         expect(saveButton.exists()).toBe(true);
 

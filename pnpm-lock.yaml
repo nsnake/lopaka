@@ -47,6 +47,9 @@ importers:
       vue:
         specifier: ^3.5.29
         version: 3.5.29(typescript@5.9.3)
+      vue-i18n:
+        specifier: ^11.7.2
+        version: 11.7.2(vue@3.5.29(typescript@5.9.3))
       vue-router:
         specifier: ^4.4.0
         version: 4.6.4(vue@3.5.29(typescript@5.9.3))
@@ -574,6 +577,22 @@ packages:
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
+
+  '@intlify/core-base@11.7.2':
+    resolution: {integrity: sha512-fc+P+ySRISs0ELmJvQNoHjbvyRyKgwYegNKtlRQMEbwJpEyHQ6o4vRfuhjUt91KXavufc7YgcmM3Zc2piwErrg==}
+    engines: {node: '>= 22'}
+
+  '@intlify/devtools-types@11.7.2':
+    resolution: {integrity: sha512-WoBOr5KLtQ0grh8TL9Hod8OzAuMNpMnZdJVSVjYD5e/hrH36VwjRN4ffUTjJsQ9StY+WL+2FcpvDKmg6Hvw9GA==}
+    engines: {node: '>= 22'}
+
+  '@intlify/message-compiler@11.7.2':
+    resolution: {integrity: sha512-ayzNYwc8jjWyuX/upKr8vcFDb5UOOICKtbr4dxgRN9FApDva042QKlNWlnQjKrJnBdmVzHVM+WzVDYsZ4+3geg==}
+    engines: {node: '>= 22'}
+
+  '@intlify/shared@11.7.2':
+    resolution: {integrity: sha512-6Ahif3gBQt1SDP1OdLUIuWyhAnZowaglSi2IXR/nQ1+O8B40CO+HcvO3hnnC4tKdNLVwbXNwNhtfpzETo4AuGQ==}
+    engines: {node: '>= 22'}
 
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
@@ -2430,6 +2449,12 @@ packages:
   vue-component-type-helpers@2.2.12:
     resolution: {integrity: sha512-YbGqHZ5/eW4SnkPNR44mKVc6ZKQoRs/Rux1sxC6rdwXb4qpbOSYfDr9DsTHolOTGmIKgM9j141mZbBeg05R1pw==}
 
+  vue-i18n@11.7.2:
+    resolution: {integrity: sha512-yC04guO63eJXLgjFonX6/XUC2zzB8rE6VJRudoSFHg4ukvXpgPGDW+fDEea2uDvsglTGmL19o6ebli3JDNz+MQ==}
+    engines: {node: '>= 22'}
+    peerDependencies:
+      vue: ^3.0.0
+
   vue-router@4.6.4:
     resolution: {integrity: sha512-Hz9q5sa33Yhduglwz6g9skT8OBPii+4bFn88w6J+J4MfEo4KRRpmiNG/hHHkdbRFlLBOqxN8y8gf2Fb0MTUgVg==}
     peerDependencies:
@@ -2869,6 +2894,24 @@ snapshots:
       '@iconify/types': 2.0.0
 
   '@iconify/types@2.0.0': {}
+
+  '@intlify/core-base@11.7.2':
+    dependencies:
+      '@intlify/devtools-types': 11.7.2
+      '@intlify/message-compiler': 11.7.2
+      '@intlify/shared': 11.7.2
+
+  '@intlify/devtools-types@11.7.2':
+    dependencies:
+      '@intlify/core-base': 11.7.2
+      '@intlify/shared': 11.7.2
+
+  '@intlify/message-compiler@11.7.2':
+    dependencies:
+      '@intlify/shared': 11.7.2
+      source-map-js: 1.2.2
+
+  '@intlify/shared@11.7.2': {}
 
   '@isaacs/cliui@8.0.2':
     dependencies:
@@ -4854,6 +4897,14 @@ snapshots:
   void-elements@3.1.0: {}
 
   vue-component-type-helpers@2.2.12: {}
+
+  vue-i18n@11.7.2(vue@3.5.29(typescript@5.9.3)):
+    dependencies:
+      '@intlify/core-base': 11.7.2
+      '@intlify/devtools-types': 11.7.2
+      '@intlify/shared': 11.7.2
+      '@vue/devtools-api': 6.6.4
+      vue: 3.5.29(typescript@5.9.3)
 
   vue-router@4.6.4(vue@3.5.29(typescript@5.9.3)):
     dependencies:

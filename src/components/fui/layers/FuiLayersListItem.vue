@@ -3,6 +3,7 @@
     setup
 >
 import { ComputedRef, computed, UnwrapRef } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { AbstractLayer } from '/src/core/layers/abstract.layer';
 import { IconLayer } from '/src/core/layers/icon.layer';
 import { TextLayer } from '/src/core/layers/text.layer';
@@ -29,6 +30,7 @@ const emit = defineEmits([
 ]);
 
 const session = useSession();
+const { t } = useI18n();
 
 type LayerState = {
     selected: boolean;
@@ -61,12 +63,12 @@ const displayName = computed(() => {
         return `${layer.name}`;
     }
     if (layer instanceof TextLayer || layer instanceof TextAreaLayer) {
-        return `${layer.text || 'Empty text'}`;
+        return `${layer.text || t('layers.emptyText')}`;
     }
     if (layer instanceof IconLayer) {
         return `${layer.name}`;
     }
-    return 'Unnamed layer';
+    return t('layers.unnamedLayer');
 });
 
 function isVisible(layer: UnwrapRef<AbstractLayer>) {

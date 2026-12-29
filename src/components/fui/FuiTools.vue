@@ -34,7 +34,7 @@ function isActive(name: string) {
                 isIcon
                 :noFocus="true"
                 :active="activeTool == null"
-                title="Select"
+                :title="$t('tools.select')"
             >
                 <Icon
                     type="select"

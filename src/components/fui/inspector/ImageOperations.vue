@@ -57,7 +57,7 @@ async function addImageToAssets() {
                 v-if="!['Download', 'Save'].includes(action.label)"
                 @click="onAction(action)"
                 variant="primary border-secondary"
-                :title="action.title"
+                :title="action.titleKey ? $t(action.titleKey) : action.title"
                 isIcon
             >
                 <Icon
@@ -65,22 +65,22 @@ async function addImageToAssets() {
                     :type="action.iconType"
                 />
                 <template v-else>
-                    {{ action.label }}
+                    {{ action.labelKey ? $t(action.labelKey) : action.label }}
                 </template>
             </Button>
             <Button
                 v-else-if="action.label === 'Download'"
                 @click="onAction(action)"
-                :title="action.title"
+                :title="action.titleKey ? $t(action.titleKey) : action.title"
             >
-                {{ action.label }}
+                {{ action.labelKey ? $t(action.labelKey) : action.label }}
             </Button>
             <Button
                 v-else-if="action.label === 'Save' && activeLayer.getType() === 'paint'"
                 @click="addImageToAssets"
-                :title="action.title"
+                :title="action.titleKey ? $t(action.titleKey) : action.title"
             >
-                {{ action.label }}
+                {{ action.labelKey ? $t(action.labelKey) : action.label }}
             </Button>
         </div>
     </div>

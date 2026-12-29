@@ -59,7 +59,7 @@ function setCustomDisplay() {
             for="display-size"
             class="flex gap-2 items-center"
         >
-            Display:
+            {{ $t('topbar.display') }}
 
             <div
                 v-if="isDisplayCustom"
@@ -69,12 +69,12 @@ function setCustomDisplay() {
                     @click="enablePopup"
                     class="link link-primary"
                 >
-                    Custom {{ display.x }}x{{ display.y }}
+                    {{ $t('topbar.customSize', { width: display.x, height: display.y }) }}
                 </span>
                 <span
                     @click="resetDisplay"
                     class="text-lg text-error pl-1 cursor-pointer"
-                    title="Reset display"
+                    :title="$t('topbar.resetDisplayTip')"
                 >
                     ×
                 </span>
@@ -90,7 +90,7 @@ function setCustomDisplay() {
                     key="custom"
                     value="custom"
                 >
-                    Custom...
+                    {{ $t('topbar.customEllipsis') }}
                 </option>
                 <option
                     v-for="(item, idx) in displays"

@@ -59,10 +59,10 @@ const loadFont = debounce(async () => {
                     ✕
                 </button>
                 <div class="flex justify-between items-center">
-                    <div class="text-xl">Font Preview: {{ font ? font.fontData.meta.name : '' }}</div>
+                    <div class="text-xl">{{ $t('fontWizard.title', { name: font ? font.fontData.meta.name : '' }) }}</div>
                     <div class="form-control justify-center">
                         <label class="label">
-                            <span class="label-text text-white pr-2">Preview Zoom</span>
+                            <span class="label-text text-white pr-2">{{ $t('fontWizard.previewZoom') }}</span>
 
                             <input
                                 class="range range-xs range-accent w-32"
@@ -79,7 +79,7 @@ const loadFont = debounce(async () => {
                 <div class="flex flex-row gap-4 justify-start">
                     <div class="form-control">
                         <label class="label">
-                            <span class="label-text text-white pr-2">Font Height</span>
+                            <span class="label-text text-white pr-2">{{ $t('fontWizard.fontHeight') }}</span>
                             <input
                                 type="number"
                                 v-model="pixelHeight"
@@ -91,7 +91,7 @@ const loadFont = debounce(async () => {
                     </div>
                     <div class="form-control flex-grow">
                         <label class="label justify-start">
-                            <span class="label-text text-white pr-2">Preview Text</span>
+                            <span class="label-text text-white pr-2">{{ $t('fontWizard.previewText') }}</span>
                             <input
                                 v-model="textPreview"
                                 class="input input-bordered input-sm flex-grow"
@@ -118,13 +118,13 @@ const loadFont = debounce(async () => {
                         @click="cancel"
                         danger
                     >
-                        Cancel
+                        {{ $t('common.cancel') }}
                     </Button>
                     <Button
                         @click="importFont"
                         :success="true"
                     >
-                        Import
+                        {{ $t('common.import') }}
                     </Button>
                 </div>
             </div>

@@ -81,7 +81,7 @@ onMounted(() => {
                 class="label-text"
                 :class="{ 'text-gray-500': paintColorMode === 'rgb' }"
             >
-                Mono
+                {{ $t('paint.mono') }}
             </span>
             <input
                 type="checkbox"

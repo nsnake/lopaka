@@ -1,6 +1,7 @@
 import {AbstractLayer} from '../../core/layers/abstract.layer';
 import {Point} from '../../core/point';
 import {Editor} from '../editor';
+import {i18n, translate} from '../../core/i18n';
 
 export abstract class AbstractTool {
     // tool name
@@ -12,7 +13,8 @@ export abstract class AbstractTool {
     constructor(protected editor: Editor) {}
 
     getTitle(): string {
-        return this.title ?? this.name;
+        const key = `tools.${this.name}`;
+        return i18n.global.te(key) ? translate(key) : (this.title ?? this.name);
     }
 
     getName(): string {

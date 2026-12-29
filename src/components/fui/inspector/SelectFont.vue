@@ -3,6 +3,7 @@
     lang="ts"
 >
 import { computed, ref, toRefs } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { logEvent } from '/src/utils';
 import { addCustomFont, useSession } from '/src/core/session';
 import { invalidateFont, loadFont } from '/src/draw/fonts';
@@ -19,6 +20,7 @@ const props = defineProps<{
 }>();
 
 const session = useSession();
+const { t } = useI18n();
 const { state } = session;
 const { platform, customFonts } = toRefs(state);
 
@@ -129,7 +131,7 @@ async function uploadFont(fontFile) {
         customFonts.value = customFonts.value.filter((font) => font.file !== fontFile);
         invalidateFont(fontFile.name);
         session.state.warnings = [
-            `Unable to load font ${fontFile.name}. ${e?.message ?? e}. Please check if it matches GFX, BDF or U8g2 .c specs.`,
+            t('fontSelect.fontLoadError', { name: fontFile.name, error: e?.message ?? e }),
         ];
     } finally {
         isLoading.value = false;
@@ -167,7 +169,7 @@ function closeWizard() {
             class="alert alert-warning"
             v-if="isFontWarningVisible"
         >
-            <span>Cannot delete a font that is being used in the current project</span>
+            <span>{{ $t('fontSelect.cannotDeleteFont') }}</span>
         </div>
     </div>
     <button
@@ -189,7 +191,7 @@ function closeWizard() {
                 <template v-if="fontTypes">
                     <li>
                         <label class="relative">
-                            Import {{ platform === 'u8g2' ? 'BDF/.c' : '' }} font...
+                            {{ platform === 'u8g2' ? $t('fontSelect.importU8g2Font') : $t('fontSelect.importFont') }}
                             <div
                                 v-if="isLoading"
                                 class="loading loading-xs loading-spinner text-primary"
@@ -228,7 +230,7 @@ function closeWizard() {
                                         type="trash"
                                         class="-mr-1 custom-font-icon"
                                         danger
-                                        title="Delete font"
+                                        :title="$t('fontSelect.deleteFontTip')"
                                         xs
                                     />
                                 </div>

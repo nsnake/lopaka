@@ -56,6 +56,7 @@ export abstract class AbstractImageLayer extends AbstractLayer {
             label: '⬌',
             iconType: 'flip_h',
             title: 'Flip horizontally',
+            titleKey: 'imageActions.flipHorizontal',
             action: () => {
                 this.data = flipImageDataByX(this.data);
                 this.draw();
@@ -65,6 +66,7 @@ export abstract class AbstractImageLayer extends AbstractLayer {
             label: '⬍',
             iconType: 'flip_v',
             title: 'Flip vertically',
+            titleKey: 'imageActions.flipVertical',
             action: () => {
                 this.data = flipImageDataByY(this.data);
                 this.draw();
@@ -74,6 +76,7 @@ export abstract class AbstractImageLayer extends AbstractLayer {
             label: '↻',
             iconType: 'rotate',
             title: 'Rotate clockwise',
+            titleKey: 'imageActions.rotateClockwise',
             action: () => {
                 this.data = rotateImageData(this.data);
                 this.size = new Point(this.data.width, this.data.height);
@@ -85,6 +88,7 @@ export abstract class AbstractImageLayer extends AbstractLayer {
             label: '◧',
             iconType: 'invert',
             title: 'Invert colors',
+            titleKey: 'imageActions.invertColors',
             action: () => {
                 this.data = invertImageData(this.data, this.color, this.colorMode);
                 this.draw();
@@ -94,6 +98,7 @@ export abstract class AbstractImageLayer extends AbstractLayer {
             label: '⚀',
             iconType: 'padding',
             title: 'Remove blank padding',
+            titleKey: 'imageActions.removeBlankPadding',
             action: () => {
                 this.recalculate();
                 this.updateBounds();
@@ -102,14 +107,18 @@ export abstract class AbstractImageLayer extends AbstractLayer {
         },
         {
             label: 'Download',
+            labelKey: 'imageActions.download',
             title: 'Download image',
+            titleKey: 'imageActions.downloadImage',
             action: () => {
                 downloadImage(this.data, this.imageName ?? (this.name ? this.name : 'image'));
             },
         },
         {
             label: 'Save',
+            labelKey: 'imageActions.save',
             title: 'Add to Project assets',
+            titleKey: 'imageActions.addToProjectAssets',
             action: () => {},
         },
     ];

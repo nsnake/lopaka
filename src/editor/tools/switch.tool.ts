@@ -6,7 +6,6 @@ import {LVGLPlatform} from '/src/platforms/lvgl';
 
 export class SwitchTool extends AbstractTool {
     name = 'switch';
-    title = 'Switch';
 
     createLayer(): AbstractLayer {
         const {session} = this.editor;

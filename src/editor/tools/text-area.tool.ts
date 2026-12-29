@@ -7,7 +7,6 @@ import {LVGLPlatform} from '/src/platforms/lvgl';
 
 export class TextAreaTool extends AbstractTool {
     name = 'textarea';
-    title = 'Text Area';
 
     createLayer(): AbstractLayer {
         const {session} = this.editor;

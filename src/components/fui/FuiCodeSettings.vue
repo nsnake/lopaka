@@ -3,6 +3,7 @@
     setup
 >
 import { computed, ref, toRefs, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useSession } from '../../core/session';
 import { buildLvglImageExport, logEvent, toCppVariableName } from '../../utils';
 import Icon from '/src/components/layout/Icon.vue';
@@ -168,15 +169,16 @@ function downloadImage(image: PaintLayer) {
     triggerDownload(url, `${name}.c`);
 }
 
-const LABELS = {
-    wrap: 'Wrapper function',
-    progmem: 'Declare as PROGMEM',
-    include_fonts: 'Include fonts',
-    include_images: 'Declare images',
-    declare_vars: 'Declare variables',
-    comments: 'Layer titles',
-    clear_screen: 'Clear/Fill display',
-};
+const { t } = useI18n();
+const LABELS = computed(() => ({
+    wrap: t('codeSettings.labels.wrap'),
+    progmem: t('codeSettings.labels.progmem'),
+    include_fonts: t('codeSettings.labels.include_fonts'),
+    include_images: t('codeSettings.labels.include_images'),
+    declare_vars: t('codeSettings.labels.declare_vars'),
+    comments: t('codeSettings.labels.comments'),
+    clear_screen: t('codeSettings.labels.clear_screen'),
+}));
 </script>
 <template>
     <div class="">
@@ -186,7 +188,7 @@ const LABELS = {
                 v-if="Object.keys(templates).length > 1"
             >
                 <label class="label label-xs">
-                    <div class="text-sm">Syntax</div>
+                    <div class="text-sm">{{ $t('codeSettings.syntax') }}</div>
                     <select
                         class="select select-xs select-bordered ml-2"
                         v-model="template"
@@ -219,7 +221,7 @@ const LABELS = {
             </div>
         </div>
         <template v-if="session.getPlatformFeatures(platform).hasFonts && fontsList.length">
-            <div class="text-md mb-1">Fonts</div>
+            <div class="text-md mb-1">{{ $t('codeSettings.fonts') }}</div>
             <div class="flex flex-col gap-2">
                 <div
                     class="flex flex-row gap-1"
@@ -241,7 +243,7 @@ const LABELS = {
             </div>
         </template>
         <template v-if="session.getPlatformFeatures(platform).hasImages && imageList.length">
-            <div class="text-md mb-1">Images</div>
+            <div class="text-md mb-1">{{ $t('codeSettings.images') }}</div>
             <div class="flex flex-col gap-2">
                 <div
                     class="flex flex-row gap-1"

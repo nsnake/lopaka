@@ -311,7 +311,7 @@ defineExpose({
                 class="label"
                 for="image-name"
             >
-                Name:
+                {{ $t('common.name') }}
                 <input
                     class="input input-sm input-bordered ml-2"
                     type="text"
@@ -328,7 +328,7 @@ defineExpose({
                     for="canvas-scale"
                     class="pr-2"
                 >
-                    Zoom:
+                    {{ $t('common.zoom') }}
                 </label>
                 <div
                     class="tooltip tooltip-right"
@@ -352,7 +352,7 @@ defineExpose({
                 v-if="supportsRgb"
                 class="label cursor-pointer flex justify-start gap-2"
             >
-                <span :class="{'text-gray-500': isRgbMode}">Monochrome</span>
+                <span :class="{'text-gray-500': isRgbMode}">{{ $t('imageEditor.monochrome') }}</span>
                 <input
                     type="checkbox"
                     class="toggle toggle-sm toggle-primary"
@@ -396,13 +396,13 @@ defineExpose({
                     class="font-mono"
                     v-if="colorMode === 'monochrome'"
                 >
-                    {{ formatNumberWithSpaces(byteArraySize.xbmp) }} bytes
+                    {{ $t('imageEditor.bytes', { count: formatNumberWithSpaces(byteArraySize.xbmp) }) }}
                 </span>
                 <span
                     class="font-mono"
                     v-if="colorMode === 'rgb'"
                 >
-                    {{ formatNumberWithSpaces(byteArraySize.rgb565) }} bytes
+                    {{ $t('imageEditor.bytes', { count: formatNumberWithSpaces(byteArraySize.rgb565) }) }}
                 </span>
             </div>
         </div>
@@ -412,7 +412,7 @@ defineExpose({
                     class="label"
                     for="image-width"
                 >
-                    Width:
+                    {{ $t('common.width') }}
                     <input
                         class="input input-sm input-bordered w-20 ml-2"
                         type="number"
@@ -427,7 +427,7 @@ defineExpose({
                     class="label"
                     for="image-height"
                 >
-                    Height:
+                    {{ $t('common.height') }}
                     <input
                         class="input input-sm input-bordered w-20 ml-2"
                         type="number"
@@ -439,15 +439,15 @@ defineExpose({
                 </label>
             </div>
             <div class="form-control flex flex-row gap-4">
-                <Button @click="resetSize">Reset size</Button>
-                <Button @click="fitToScreen">Fit to screen</Button>
+                <Button @click="resetSize">{{ $t('imageEditor.resetSize') }}</Button>
+                <Button @click="fitToScreen">{{ $t('imageEditor.fitToScreen') }}</Button>
             </div>
             <div class="form-control flex flex-row gap-4">
                 <label
                     class="label"
                     for="layer-width"
                 >
-                    Crop W:
+                    {{ $t('imageEditor.cropW') }}
                     <input
                         class="input input-sm input-bordered w-20 ml-2"
                         type="number"
@@ -462,7 +462,7 @@ defineExpose({
                     class="label"
                     for="layer-height"
                 >
-                    Crop H:
+                    {{ $t('imageEditor.cropH') }}
                     <input
                         class="input input-sm input-bordered w-20 ml-2"
                         type="number"
@@ -478,7 +478,7 @@ defineExpose({
                     class="label"
                     for="layer-x"
                 >
-                    Crop X:
+                    {{ $t('imageEditor.cropX') }}
                     <input
                         class="input input-sm input-bordered w-20 ml-2"
                         type="number"
@@ -491,7 +491,7 @@ defineExpose({
                     class="label"
                     for="layer-y"
                 >
-                    Crop Y:
+                    {{ $t('imageEditor.cropY') }}
                     <input
                         class="input input-sm input-bordered w-20 ml-2"
                         type="number"
@@ -507,7 +507,7 @@ defineExpose({
                 class="label w-full"
                 for="image-resampling"
             >
-                <div class="w-1/3">Resampling</div>
+                <div class="w-1/3">{{ $t('imageEditor.resampling') }}</div>
                 <select
                     id="image-resampling"
                     class="select select-sm select-bordered ml-2 w-2/3"
@@ -518,7 +518,7 @@ defineExpose({
                         :key="idx"
                         :value="p"
                     >
-                        {{ p }}
+                        {{ $t(`imageEditor.resamplingTypes.${p}`) }}
                     </option>
                 </select>
             </label>
@@ -529,7 +529,7 @@ defineExpose({
                 class="label w-full"
                 for="image-brightness"
             >
-                <div class="w-1/3">Brightness</div>
+                <div class="w-1/3">{{ $t('imageEditor.brightness') }}</div>
                 <input
                     class="range range-sm range-primary ml-2 w-2/3"
                     type="range"
@@ -549,7 +549,7 @@ defineExpose({
                 class="label w-full"
                 for="image-contrast"
             >
-                <div class="w-1/3">Contrast</div>
+                <div class="w-1/3">{{ $t('imageEditor.contrast') }}</div>
                 <input
                     class="range range-sm range-primary ml-2 w-2/3"
                     type="range"
@@ -566,7 +566,7 @@ defineExpose({
         <div class="form-control flex gap-0">
             <!-- grayscalte first -->
             <label class="cursor-pointer label">
-                <span class="">Grayscale first</span>
+                <span class="">{{ $t('imageEditor.grayscaleFirst') }}</span>
                 <input
                     type="checkbox"
                     class="toggle toggle-primary"
@@ -578,7 +578,7 @@ defineExpose({
                 v-if="!isRgbMode"
                 class="cursor-pointer label"
             >
-                <span class="">Dithering</span>
+                <span class="">{{ $t('imageEditor.dithering') }}</span>
                 <input
                     type="checkbox"
                     class="toggle toggle-primary"
@@ -590,7 +590,7 @@ defineExpose({
                 v-if="!isRgbMode"
                 class="cursor-pointer label"
             >
-                <span class="">Invert palette</span>
+                <span class="">{{ $t('imageEditor.invertPalette') }}</span>
                 <input
                     type="checkbox"
                     class="toggle toggle-primary"
@@ -599,7 +599,7 @@ defineExpose({
             </label>
             <!-- invert -->
             <label class="cursor-pointer label">
-                <span class="">Invert result</span>
+                <span class="">{{ $t('imageEditor.invertResult') }}</span>
                 <input
                     type="checkbox"
                     class="toggle toggle-primary"

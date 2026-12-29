@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="text-lg pb-2">Shortcuts</div>
+        <div class="text-lg pb-2">{{ $t('shortcuts.title') }}</div>
         <div class="text-xs flex flex-col gap-1 text-gray-300">
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">SHIFT</kbd>
@@ -9,14 +9,14 @@
                 <kbd class="kbd kbd-xs bg-base-300">→</kbd>
                 <kbd class="kbd kbd-xs bg-base-300">↑</kbd>
                 <kbd class="kbd kbd-xs bg-base-300">↓</kbd>
-                — move 10px
+                — {{ $t('shortcuts.move10px') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">CTRL</kbd>
                 +
                 <kbd class="kbd kbd-xs bg-base-300">↑</kbd>
                 <kbd class="kbd kbd-xs bg-base-300">↓</kbd>
-                — reorder layers
+                — {{ $t('shortcuts.reorderLayers') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">CTRL</kbd>
@@ -26,19 +26,19 @@
                 <kbd class="kbd kbd-xs bg-base-300">V</kbd>
                 /
                 <kbd class="kbd kbd-xs bg-base-300">X</kbd>
-                — copy/paste/cut
+                — {{ $t('shortcuts.copyPasteCut') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">CTRL</kbd>
                 +
                 <kbd class="kbd kbd-xs bg-base-300">A</kbd>
-                — select all
+                — {{ $t('shortcuts.selectAll') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">CTRL</kbd>
                 +
                 <kbd class="kbd kbd-xs bg-base-300">Z</kbd>
-                — undo
+                — {{ $t('shortcuts.undo') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">CTRL</kbd>
@@ -46,7 +46,7 @@
                 <kbd class="kbd kbd-xs bg-base-300">SHIFT</kbd>
                 +
                 <kbd class="kbd kbd-xs bg-base-300">Z</kbd>
-                — redo
+                — {{ $t('shortcuts.redo') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">CTRL</kbd>
@@ -54,23 +54,23 @@
                 <kbd class="kbd kbd-xs bg-base-300">+</kbd>
                 /
                 <kbd class="kbd kbd-xs bg-base-300">-</kbd>
-                — zoom in/out
+                — {{ $t('shortcuts.zoomInOut') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">SHIFT</kbd>
                 +
                 <kbd class="kbd kbd-xs bg-base-300">CLICK</kbd>
-                — multi-select
+                — {{ $t('shortcuts.multiSelect') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">ESC</kbd>
-                — reset selection
+                — {{ $t('shortcuts.resetSelection') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">CTRL</kbd>
                 +
                 <kbd class="kbd kbd-xs bg-base-300">G</kbd>
-                — group layers
+                — {{ $t('shortcuts.groupLayers') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">CTRL</kbd>
@@ -78,41 +78,41 @@
                 <kbd class="kbd kbd-xs bg-base-300">SHIFT</kbd>
                 +
                 <kbd class="kbd kbd-xs bg-base-300">G</kbd>
-                — ungroup
+                — {{ $t('shortcuts.ungroup') }}
             </p>
-            <div class="text text-sm font-bold">Resizing</div>
+            <div class="text text-sm font-bold">{{ $t('shortcuts.resizing') }}</div>
             <p>
-                Hold
+                {{ $t('shortcuts.hold') }}
                 <kbd class="kbd kbd-xs bg-base-300">SHIFT</kbd>
-                to keep aspect ratio
+                {{ $t('shortcuts.keepAspectRatio') }}
             </p>
             <p>
-                Hold
+                {{ $t('shortcuts.hold') }}
                 <kbd class="kbd kbd-xs bg-base-300">ALT</kbd>
-                to resize from center
+                {{ $t('shortcuts.resizeFromCenter') }}
             </p>
-            <div class="text text-sm font-bold">Paint</div>
+            <div class="text text-sm font-bold">{{ $t('shortcuts.paint') }}</div>
             <p>
-                Hold
+                {{ $t('shortcuts.hold') }}
                 <kbd class="kbd kbd-xs bg-base-300">SHIFT</kbd>
-                to draw a line
+                {{ $t('shortcuts.drawLine') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">RIGHT CLICK</kbd>
-                — eraser
+                — {{ $t('shortcuts.eraser') }}
             </p>
-            <div class="text text-sm font-bold">Polygon, Triangle</div>
+            <div class="text text-sm font-bold">{{ $t('shortcuts.polygonTriangle') }}</div>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">CLICK</kbd>
-                — place vertices
+                — {{ $t('shortcuts.placeVertices') }}
             </p>
             <p>
-                <kbd class="kbd kbd-xs bg-base-300">DOUBLE CLICK</kbd> or <kbd class="kbd kbd-xs bg-base-300">ESC</kbd>
-                — finish
+                <kbd class="kbd kbd-xs bg-base-300">DOUBLE CLICK</kbd> {{ $t('shortcuts.or') }} <kbd class="kbd kbd-xs bg-base-300">ESC</kbd>
+                — {{ $t('shortcuts.finish') }}
             </p>
             <p>
                 <kbd class="kbd kbd-xs bg-base-300">DOUBLE CLICK</kbd>
-                — edit vertices
+                — {{ $t('shortcuts.editVertices') }}
             </p>
         </div>
     </div>

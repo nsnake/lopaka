@@ -6,7 +6,6 @@ import {LVGLPlatform} from '/src/platforms/lvgl';
 
 export class PanelTool extends AbstractTool {
     name = 'panel';
-    title = 'Panel';
 
     createLayer(): AbstractLayer {
         const {session} = this.editor;

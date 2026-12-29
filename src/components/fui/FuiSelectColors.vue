@@ -29,7 +29,7 @@ const color_bg = computed({
 <template>
     <div class="fui-select fui-platforms">
         <label class="flex items-center gap-2">
-            Background:
+            {{ $t('topbar.background') }}
             <input
                 class="text-primary select select-bordered select-sm w-16 pl-0 pr-1"
                 type="color"

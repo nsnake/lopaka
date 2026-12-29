@@ -7,7 +7,6 @@ import {LVGLPlatform} from '/src/platforms/lvgl';
 
 export class CheckboxTool extends AbstractTool {
     name = 'checkbox';
-    title = 'Checkbox';
 
     createLayer(): AbstractLayer {
         const {session} = this.editor;

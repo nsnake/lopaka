@@ -5,32 +5,32 @@ import Button from '/src/components/layout/Button.vue';
 const tools = [
     {
         type: 'align_left',
-        title: 'Align left',
+        titleKey: 'align.left',
         icon: 'align_left',
     },
     {
         type: 'align_center_h',
-        title: 'Align horisontal centers',
+        titleKey: 'align.centerH',
         icon: 'align_center_h',
     },
     {
         type: 'align_right',
-        title: 'Align right',
+        titleKey: 'align.right',
         icon: 'align_right',
     },
     {
         type: 'align_top',
-        title: 'Align top',
+        titleKey: 'align.top',
         icon: 'align_top',
     },
     {
         type: 'align_center_v',
-        title: 'Align vertical centers',
+        titleKey: 'align.centerV',
         icon: 'align_center_v',
     },
     {
         type: 'align_bottom',
-        title: 'Align bottom',
+        titleKey: 'align.bottom',
         icon: 'align_bottom',
     },
 ];
@@ -45,7 +45,7 @@ const emit = defineEmits(['align']);
             isIcon
             variant="primary border-secondary"
             @click="$emit('align', tool.type)"
-            :title="tool.title"
+            :title="$t(tool.titleKey)"
         >
             <Icon :type="tool.icon"></Icon>
         </Button>

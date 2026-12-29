@@ -290,7 +290,7 @@ defineExpose({
                 class="fixed top-1/2 z-50 text-center"
             >
                 <div class="loading loading-spinner text-primary"></div>
-                <div>Processing image(s)...</div>
+                <div>{{ $t('importImage.processing') }}</div>
             </div>
             <div
                 class="modal-box mb-20 border border-base-300 max-w-[1100px] pointer-events-auto opacity-100"
@@ -315,7 +315,7 @@ defineExpose({
                                 value="icons"
                                 v-model="imageType"
                             />
-                            <span class="label-text ml-2">Icon Packs</span>
+                            <span class="label-text ml-2">{{ $t('importImage.iconPacks') }}</span>
                         </label>
                         <label class="label cursor-pointer">
                             <input
@@ -325,7 +325,7 @@ defineExpose({
                                 value="file"
                                 v-model="imageType"
                             />
-                            <span class="label-text ml-2">Upload file</span>
+                            <span class="label-text ml-2">{{ $t('importImage.uploadFile') }}</span>
                         </label>
                         <label class="label cursor-pointer">
                             <input
@@ -336,7 +336,7 @@ defineExpose({
                                 v-model="imageType"
                                 @change="logEvent(`button_import_type_bitmap`)"
                             />
-                            <span class="label-text ml-2">Input byte array</span>
+                            <span class="label-text ml-2">{{ $t('importImage.inputByteArray') }}</span>
                         </label>
                     </div>
                 </fieldset>
@@ -346,7 +346,7 @@ defineExpose({
                             open
                             v-if="customImages.length"
                         >
-                            <summary class="cursor-pointer pb-2 text-white">Current Project</summary>
+                            <summary class="cursor-pointer pb-2 text-white">{{ $t('importImage.currentProject') }}</summary>
                             <div class="flex flex-row flex-wrap pb-4">
                                 <div
                                     class="relative image-custom"
@@ -371,7 +371,7 @@ defineExpose({
                                         <span
                                             class="btn btn-circle btn-xs btn-round text-error"
                                             @click="removeImage(item)"
-                                            title="Delete"
+                                            :title="$t('common.delete')"
                                         >
                                             ×
                                         </span>
@@ -417,7 +417,7 @@ defineExpose({
                         @dragover.prevent="dragenter = true"
                         @dragleave.prevent="dragenter = false"
                     >
-                        <p>Choose files or drag & drop them here</p>
+                        <p>{{ $t('importImage.chooseFiles') }}</p>
                         <label
                             class="mt-4 mx-auto btn btn-sm btn-outline btn-success uppercase font-sans overflow-hidden"
                         >
@@ -430,7 +430,7 @@ defineExpose({
                                 multiple
                                 :disabled="isLoading"
                             />
-                            Browse files
+                            {{ $t('importImage.browseFiles') }}
                             <div
                                 v-if="isLoading"
                                 class="loading loading-sm loading-spinner"
@@ -443,7 +443,7 @@ defineExpose({
                         <div class="form-control w-1/2">
                             <textarea
                                 class="textarea textarea-bordered"
-                                placeholder="Paste the byte array here. Example: 0x0A, 0x0B, 0x09"
+                                :placeholder="$t('importImage.byteArrayPlaceholder')"
                                 v-model="bitmapData"
                                 @input="previewBitmap"
                                 rows="12"
@@ -452,7 +452,7 @@ defineExpose({
                         <div class="w-1/2">
                             <div class="flex gap-4">
                                 <label class="label">
-                                    Width:
+                                    {{ $t('common.width') }}
                                     <input
                                         class="input input-sm input-bordered w-20 ml-2"
                                         type="number"
@@ -463,7 +463,7 @@ defineExpose({
                                 </label>
 
                                 <label class="label">
-                                    Height:
+                                    {{ $t('common.height') }}
                                     <input
                                         class="input input-sm input-bordered w-20 ml-2"
                                         type="number"
@@ -481,7 +481,7 @@ defineExpose({
                                         @change="previewBitmap"
                                         @input="logEvent(`button_import_bitmap_swap_bytes`)"
                                     />
-                                    Swap bytes
+                                    {{ $t('importImage.swapBytes') }}
                                 </label>
                             </div>
                             <div
@@ -501,14 +501,14 @@ defineExpose({
                         @click="cancel"
                         danger
                     >
-                        Cancel
+                        {{ $t('common.cancel') }}
                     </Button>
                     <Button
                         @click="importBitmap"
                         :success="true"
                         v-if="imageType === 'bitmap' && bitmapImage"
                     >
-                        Import
+                        {{ $t('common.import') }}
                     </Button>
                 </div>
             </div>
@@ -534,7 +534,7 @@ defineExpose({
                     >
                         <div class="label pb-0 flex justify-between items-center">
                             <span>
-                                Images
+                                {{ $t('importImage.images') }}
                                 {{ selectedImages.size > 0 ? `(${selectedImages.size})` : '' }}
                             </span>
                             <span
@@ -542,7 +542,7 @@ defineExpose({
                                 class="text-primary cursor-pointer hover:underline text-sm"
                                 @click="selectAllImages"
                             >
-                                Select all
+                                {{ $t('importImage.selectAll') }}
                             </span>
                         </div>
                         <div class="max-h-[500px] overflow-scroll flex flex-wrap gap-4 pt-2">
@@ -585,14 +585,14 @@ defineExpose({
                         @click="cancel"
                         danger
                     >
-                        Cancel
+                        {{ $t('common.cancel') }}
                     </Button>
                     <Button
                         @click="processImages"
                         :success="true"
                         :disabled="selectedImages.size === 0"
                     >
-                        Import
+                        {{ $t('common.import') }}
                     </Button>
                 </div>
             </div>

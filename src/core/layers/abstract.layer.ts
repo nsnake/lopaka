@@ -71,8 +71,12 @@ export type TLayerModifier = {
 
 export type TLayerAction = {
     label: string;
+    // Locale message keys for display text. `label`/`title` remain the
+    // stable English identifiers used by logic and analytics logging.
+    labelKey?: string;
     iconType?: string;
     title: string;
+    titleKey?: string;
     action: () => void;
 };
 

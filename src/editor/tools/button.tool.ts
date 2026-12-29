@@ -7,7 +7,6 @@ import {LVGLPlatform} from '/src/platforms/lvgl';
 
 export class ButtonTool extends AbstractTool {
     name = 'button';
-    title = 'Button';
 
     createLayer(): AbstractLayer {
         const {session} = this.editor;

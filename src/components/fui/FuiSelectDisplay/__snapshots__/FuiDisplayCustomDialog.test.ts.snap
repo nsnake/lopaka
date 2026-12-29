@@ -20,7 +20,7 @@ exports[`FuiDisplayCustomDialog > renders a popup element 1`] = `
       data-v-519941f7=""
       for="displayCustomWidth"
     >
-       Width: 
+      Width: 
       <input
         class="fui-form-input fui-form-input__size"
         data-v-519941f7=""
@@ -33,7 +33,7 @@ exports[`FuiDisplayCustomDialog > renders a popup element 1`] = `
       data-v-519941f7=""
       for="displayCustomWidth"
     >
-       Height: 
+      Height: 
       <input
         class="fui-form-input fui-form-input__size"
         data-v-519941f7=""
@@ -73,7 +73,7 @@ exports[`FuiDisplayCustomDialog > renders a popup element 1`] = `
         tabindex="-1"
       >
         
-         Save 
+        Save
         
       </button>
     </div>

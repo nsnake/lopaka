@@ -6,7 +6,6 @@ import {LVGLPlatform} from '/src/platforms/lvgl';
 
 export class SliderTool extends AbstractTool {
     name = 'slider';
-    title = 'Slider';
 
     createLayer(): AbstractLayer {
         const {session} = this.editor;

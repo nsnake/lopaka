@@ -13,6 +13,8 @@ import Inspector from '/src/components/fui/inspector/Inspector.vue';
 import FuiSelectDisplay from '/src/components/fui/FuiSelectDisplay/FuiSelectDisplay.vue';
 import FuiSelectPlatform from '/src/components/fui/FuiSelectPlatform.vue';
 import FuiSelectScale from '/src/components/fui/FuiSelectScale.vue';
+import LanguageSelect from './LanguageSelect.vue';
+import { useI18n } from 'vue-i18n';
 import FuiTools from '/src/components/fui/FuiTools.vue';
 import PaintBrushColorInput from './PaintBrushColorInput.vue';
 import PaintColorModeToggle from './PaintColorModeToggle.vue';
@@ -43,6 +45,7 @@ const props = defineProps<{
 const emit = defineEmits(['openPresenter', 'setInfoMessage', 'setErrorMessage']);
 
 const session = useSession();
+const { t } = useI18n();
 const { virtualScreen, state, platforms } = session;
 const { platform, warnings } = toRefs(state);
 const { immidiateUpdates } = toRefs(session.state);
@@ -52,7 +55,9 @@ const { activeTool, activeLayer } = toRefs(session.editor.state);
 
 const isFlipper = computed(() => platform.value === FlipperPlatform.id);
 const isSerialSupported = computed(() => window.navigator.serial !== undefined);
-const flipperPreviewBtnText = computed(() => (flipper.value ? 'Disconnect' : 'Live View'));
+const flipperPreviewBtnText = computed(() =>
+    flipper.value ? t('editor.flipperDisconnect') : t('editor.flipperLiveView')
+);
 const isPlatformWithParser = computed(() => platforms[platform.value].hasParser());
 const platformFeatures = computed(() => session.getPlatformFeatures(platform.value));
 const isPlatformColored = computed(() => Boolean(platformFeatures.value?.hasRGBSupport));
@@ -205,7 +210,7 @@ function updateScreenPreview(screen_id, imagePreview) {
 
 function copyCode() {
     navigator.clipboard.writeText(session.generateCode().code).then(() => {
-        emit('setInfoMessage', 'Copied to clipboard');
+        emit('setInfoMessage', t('editor.copiedToClipboard'));
     });
     logEvent('button_copy');
 }
@@ -236,7 +241,7 @@ function onMouseClick() {
             class="alert alert-info"
             v-if="uploading"
         >
-            <span>Uploading images. Please wait...</span>
+            <span>{{ $t('editor.uploadingImages') }}</span>
             <div class="loading"></div>
         </div>
         <slot name="messages"></slot>
@@ -266,6 +271,7 @@ function onMouseClick() {
                     v-if="platform !== U8g2Platform.id && platform !== FlipperPlatform.id"
                     :key="platform"
                 ></FuiSelectColors>
+                <LanguageSelect></LanguageSelect>
             </div>
             <div
                 class="font-sans flex flex-row gap-4 justify-between"
@@ -275,7 +281,7 @@ function onMouseClick() {
                     <Button
                         v-if="isFlipper && isSerialSupported"
                         @click="toggleFlipperPreview"
-                        title="Preview your design in real-time on your Flipper via USB"
+                        :title="$t('editor.flipperPreviewTip')"
                     >
                         {{ flipperPreviewBtnText }}
                     </Button>
@@ -297,7 +303,7 @@ function onMouseClick() {
                 v-if="isScreenNotFound"
                 class="mx-auto py-48 text-center"
             >
-                <span class="text-xl">404 Screen Not Found</span>
+                <span class="text-xl">{{ $t('editor.screenNotFound') }}</span>
             </div>
         </div>
         <template v-if="isScreenLoaded && !isScreenNotFound">
@@ -325,7 +331,7 @@ function onMouseClick() {
                         <template v-if="!readonly">
                             <div
                                 class="tooltip tooltip-bottom no-animation"
-                                data-tip="Import code - Experimental: Works best with code generated in Lopaka"
+                                :data-tip="$t('editor.importCodeTip')"
                             >
                                 <ImportFile
                                     type="code"
@@ -344,14 +350,14 @@ function onMouseClick() {
                         <Button
                             success
                             filled
-                            title="Copy source code"
+                            :title="$t('editor.copySourceCodeTip')"
                             @click="copyCode"
                         >
                             <Icon
                                 type="clipboard"
                                 pointer
                             />
-                            Copy
+                            {{ $t('editor.copy') }}
                         </Button>
                     </div>
                     <FuiCode :readonly="readonly"></FuiCode>

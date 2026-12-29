@@ -18,7 +18,6 @@ export class TriangleTool extends AbstractTool {
     private static readonly MIN_CLICK_SIZE = 5;
 
     name = 'triangle';
-    title = 'Triangle';
 
     createLayer(): AbstractLayer {
         const { session } = this.editor;
