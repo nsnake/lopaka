@@ -22,7 +22,7 @@ pnpm install
 pnpm dev
 ```
 
-The development server is configured for HTTPS on port 25001 (`https://localhost:25001`). Your browser may ask you to trust its local development certificate.
+The development server runs over HTTP on port 25001 by default (`http://localhost:25001`). To enable HTTPS with a local self-signed certificate — for example when a secure context is needed on a non-localhost address — start it with `HTTPS=true pnpm dev` (`https://localhost:25001`); your browser may ask you to trust the certificate.
 
 To build the documentation and application:
 

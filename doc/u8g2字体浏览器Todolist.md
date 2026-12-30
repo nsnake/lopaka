@@ -44,3 +44,4 @@
 - 第 2–3 项完成（2026-12-30）：`catalog.ts`/`data.ts`/`editorFont.ts` 及 31 例逻辑测试；生成脚本实跑两轮，2019 个字体全部索引成功（首轮 59 个大字体被 jsDelivr 403，加 raw 源回退后补齐）。与源项目参考 `glyph-index.json` 对账：2015 个共同字体中仅 7 个 `t_all`/`tiny5` 的 ranges 不同——源项目其生成脚本用顺序走法会在 jumpSize==0 处提前截断，我方目录走法与 Lopaka 运行时解码器（及独立复核的顺序全程走法）一致，计数更高。
 - 第 4–10 项完成（2026-12-30）：History SPA 外壳 + 顶部导航 + 目录/预览两页 + 编辑器带入 + i18n + nginx 回退 + 旧入口下线；全量测试 73 文件/681 例通过，`vite build` 成功（`EditorPage`/`session` 与字体页已分 chunk，数据文件仅在字体页懒加载），`vite preview` 深层路由实测均 200。`dist/` 已清理。
 - 未提交、未推送（等用户确认）。
+- 后续变更（2026-12-30）：字体目录改由生成器产出静态 `public/u8g2-fonts/catalog.json` 并在服务端分发（方案 A）；客户端不再运行时拉取 Wiki 清单、不再写 `localStorage`，手动刷新改为回源校验静态文件。同期 dev 服务器 HTTPS 改为环境变量开关（默认 HTTP，`HTTPS=true` 开启）。详见 `doc/变更/2026-12-30-字体目录服务端静态缓存.md` 与 `doc/变更/2026-12-30-dev服务器HTTPS环境变量开关.md`，已随代码一并提交。

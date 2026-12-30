@@ -8,11 +8,16 @@ import gfxFormatPlugin from './vite-plugins/gfx-format';
 import pugTemplatePlugin from './vite-plugins/pug-template';
 import svgComponentPlugin from './vite-plugins/svg-component';
 
+// Dev server protocol: HTTP by default. Set HTTPS=true (or HTTPS=1) to
+// serve HTTPS with a local self-signed certificate (plugin-basic-ssl),
+// e.g. when a secure context is needed on a non-localhost address.
+const useHttps = ['true', '1'].includes((process.env.HTTPS || '').toLowerCase());
+
 export default defineConfig({
     base: '/',
     plugins: [
         vue(),
-        basicSsl(),
+        ...(useHttps ? [basicSsl()] : []),
         iconsPackPlugin,
         bdfFormatPlugin,
         gfxFormatPlugin,
@@ -44,7 +49,7 @@ export default defineConfig({
         LOCAL_MODE: !!process.env.LOCAL_MODE,
     },
     server: {
-        https: true,
+        https: useHttps,
         port: 25001,
         host: '::',
         // Dev access to the local U8g2 font service (tools/font-service):

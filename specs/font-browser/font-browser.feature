@@ -11,17 +11,18 @@ Feature: U8g2 font browser and preview pages
     Then the font catalog page is shown without reloading the application
 
   Scenario: Font catalog lists the full upstream U8g2 font set
-    Given the font catalog page is opened for the first time
-    When the upstream font list is available
-    Then every font named u8g2_font_* in the list appears with its family, mode, charset and pixel height when known
+    Given the generated static font catalog is available on the server
+    When the user opens the font catalog page
+    Then every font named u8g2_font_* in the catalog appears with its family, mode, charset and pixel height when known
     And the header shows how many fonts are shown out of the total
 
-  Scenario: Catalog is cached and can be manually refreshed
-    Given the font catalog has been loaded once
-    When the user reopens the font catalog page
-    Then the cached catalog is shown immediately with the time it was fetched
+  Scenario: Catalog is served from the generated static catalog and can be manually refreshed
+    Given the font catalog page is opened
+    When the catalog is shown
+    Then the catalog data comes from the server-generated static files with the time they were generated
+    And no font catalog data is stored in the browser's local storage
     When the user activates manual refresh
-    Then the cached catalog and indexes are discarded and fetched again from the network
+    Then the catalog and indexes are re-fetched from the server bypassing caches
 
   Scenario: Filtering by name, height, mode and charset
     Given the catalog shows the full font list

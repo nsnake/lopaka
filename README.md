@@ -89,7 +89,7 @@ layers, with correct preview, missing-glyph reporting and generated code.
 
 ### Quick start
 
-1. Run the development server (`pnpm dev`) and open https://localhost:25001.
+1. Run the development server (`pnpm dev`) and open http://localhost:25001 (use `HTTPS=true pnpm dev` for https://localhost:25001).
 2. Download a font `.c` file from the upstream
    [single_font_files](https://github.com/olikraus/u8g2/tree/master/tools/font/build/single_font_files)
    directory, e.g. `u8g2_font_wqy12_t_gb2312.c` (full GB2312 set, ~6,700 Han
@@ -166,12 +166,15 @@ be used as an open proxy.
   reported as missing.
 * Re-uploading a font with the same name replaces the previous one; a font
   still used by a layer cannot be deleted from the menu.
-* The font browser at `/fonts` lists the full upstream U8g2 catalog
-  (cached locally, with a manual refresh button) and `/fonts/<symbol>`
+* The font browser at `/fonts` lists the full upstream U8g2 catalog,
+  served from the generated static catalog (`/u8g2-fonts/catalog.json`,
+  with a manual refresh button that revalidates it against the server)
+  and `/fonts/<symbol>`
   previews any font with arbitrary text, a glyph browser, local `.c`/`.bdf`
   loading and BDF/GFX export. Fonts can be sent straight into the editor
-  on the U8g2 platform. Regenerate the bundled height/glyph indexes with
-  `pnpm font-catalog`. The legacy `/font-preview.html` address redirects
+  on the U8g2 platform. Regenerate the bundled catalog and height/glyph
+  indexes with `pnpm font-catalog` (add `--catalog-only` to only refresh
+  the catalog file). The legacy `/font-preview.html` address redirects
   to the catalog.
 * A small sample font for trying this out is included in the tests:
   `src/draw/fonts/__fixtures__/u8g2_font_boutique_bitmap_7x7_t_chinese1.c`

@@ -1,31 +1,35 @@
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {describe, expect, it, vi} from 'vitest';
-import {parseFontName} from './catalog';
+import {wikiUrlForFont} from './catalog';
 import {
-    CATALOG_CACHE_KEY,
+    CATALOG_URL,
     clearCatalogCaches,
     loadCatalog,
     loadGlyphIndex,
     loadHeights,
-    parseCatalogCache,
     parseGlyphIndex,
     parseHeights,
-    serializeCatalogCache,
+    parseStaticCatalog,
 } from './data';
 
-function memoryStorage() {
-    const store = new Map<string, string>();
-    return {
-        getItem: (k: string) => store.get(k) ?? null,
-        setItem: (k: string, v: string) => void store.set(k, v),
-        removeItem: (k: string) => void store.delete(k),
-        store,
-    };
+const GENERATED_AT = '2026-01-15T12:00:00.000Z';
+
+function staticCatalogBody(fonts: unknown): string {
+    return JSON.stringify({version: 1, generatedAt: GENERATED_AT, fonts});
 }
 
-const LIST_MD = [
-    '- [u8g2_font_6x10_tr](https://github.com/olikraus/u8g2/wiki/fntgrpunifont#6x10) unifont',
-    'u8g2_font_wqy12_t_gb2312 wqy (fntgrpchinese)',
-].join('\n');
+const STATIC_CATALOG = staticCatalogBody([
+    {
+        name: 'u8g2_font_6x10_tr',
+        wikiUrl: 'https://github.com/olikraus/u8g2/wiki/fntgrpunifont#6x10',
+        groupSlug: null,
+    },
+    {name: 'u8g2_font_wqy12_t_gb2312', wikiUrl: null, groupSlug: 'chinese'},
+    // Un-decomposable and malformed entries are dropped by the parser.
+    {name: 'u8g2_font_foo', wikiUrl: null, groupSlug: null},
+    {wikiUrl: null},
+]);
 
 function fakeFetch(responses: Record<string, string>) {
     return vi.fn(async (url: string) => {
@@ -42,15 +46,30 @@ function fakeFetch(responses: Record<string, string>) {
     });
 }
 
-describe('catalog cache payload', () => {
-    it('round-trips fonts and rejects malformed payloads', () => {
-        const fonts = [parseFontName('u8g2_font_6x10_tr')!];
-        const parsed = parseCatalogCache(serializeCatalogCache(fonts, 123));
-        expect(parsed?.fetchedAt).toBe(123);
-        expect(parsed?.fonts[0].name).toBe('u8g2_font_6x10_tr');
-        expect(parseCatalogCache(null)).toBeNull();
-        expect(parseCatalogCache('not json')).toBeNull();
-        expect(parseCatalogCache('{"version":2,"fonts":[]}')).toBeNull();
+describe('parseStaticCatalog', () => {
+    it('decomposes entries and rejects malformed payloads', () => {
+        const parsed = parseStaticCatalog(JSON.parse(STATIC_CATALOG));
+        expect(parsed?.fetchedAt).toBe(Date.parse(GENERATED_AT));
+        expect(parsed?.fonts.map((f) => f.name)).toEqual(['u8g2_font_6x10_tr', 'u8g2_font_wqy12_t_gb2312']);
+        expect(parsed?.fonts[0].wikiUrl).toContain('fntgrpunifont');
+        expect(parsed?.fonts[1].groupSlug).toBe('chinese');
+        expect(wikiUrlForFont(parsed!.fonts[1])).toContain('fntgrpchinese');
+
+        expect(parseStaticCatalog(null)).toBeNull();
+        expect(parseStaticCatalog(undefined)).toBeNull();
+        expect(parseStaticCatalog({version: 2, generatedAt: GENERATED_AT, fonts: []})).toBeNull();
+        expect(parseStaticCatalog({version: 1, generatedAt: GENERATED_AT, fonts: []})).toBeNull();
+        expect(parseStaticCatalog({version: 1, generatedAt: 'not-a-date', fonts: [{name: 'u8g2_font_6x10_tr'}]})).toBeNull();
+        expect(parseStaticCatalog({version: 1, generatedAt: GENERATED_AT, fonts: 'nope'})).toBeNull();
+    });
+
+    it('parses the committed generated catalog', () => {
+        const raw = readFileSync(join(process.cwd(), 'public/u8g2-fonts/catalog.json'), 'utf8');
+        const parsed = parseStaticCatalog(JSON.parse(raw));
+        expect(parsed).not.toBeNull();
+        expect(parsed!.fonts.length).toBeGreaterThan(2000);
+        expect(parsed!.fonts.map((f) => f.name)).toContain('u8g2_font_wqy12_t_gb2312');
+        expect(Number.isFinite(parsed!.fetchedAt)).toBe(true);
     });
 });
 
@@ -73,58 +92,72 @@ describe('static data parsers', () => {
     });
 });
 
-describe('loadCatalog caching', () => {
-    it('fetches the Wiki list once, then serves the cache', async () => {
-        clearCatalogCaches(null);
-        const storage = memoryStorage();
+describe('loadCatalog', () => {
+    it('fetches the static catalog once per session, then serves the memo', async () => {
+        clearCatalogCaches();
         const fetchImpl = fakeFetch({
-            'https://raw.githubusercontent.com/wiki/olikraus/u8g2/fntlistall.md': LIST_MD,
+            [CATALOG_URL]: STATIC_CATALOG,
             '/u8g2-fonts/heights.json': JSON.stringify({heights: {u8g2_font_6x10_tr: 10}}),
         });
 
-        const first = await loadCatalog({fetchImpl: fetchImpl as typeof fetch, storage});
-        expect(first.fromCache).toBe(false);
+        const first = await loadCatalog({fetchImpl: fetchImpl as typeof fetch});
+        expect(first.fromCache).toBe(true);
+        expect(first.fetchedAt).toBe(Date.parse(GENERATED_AT));
         expect(first.fonts).toHaveLength(2);
         expect(first.fonts[0].height).toBe(10);
-        expect(storage.store.has(CATALOG_CACHE_KEY)).toBe(true);
 
-        const second = await loadCatalog({fetchImpl: fetchImpl as typeof fetch, storage});
-        expect(second.fromCache).toBe(true);
+        const second = await loadCatalog({fetchImpl: fetchImpl as typeof fetch});
         expect(second.fetchedAt).toBe(first.fetchedAt);
-        // Wiki list fetched exactly once across both loads.
-        const listCalls = fetchImpl.mock.calls.filter(([u]) => String(u).includes('fntlistall'));
-        expect(listCalls).toHaveLength(1);
+        const catalogCalls = fetchImpl.mock.calls.filter(([u]) => String(u) === CATALOG_URL);
+        expect(catalogCalls).toHaveLength(1);
     });
 
-    it('forceRefresh discards the cache and fetches again', async () => {
-        const storage = memoryStorage();
-        storage.setItem(
-            CATALOG_CACHE_KEY,
-            serializeCatalogCache([parseFontName('u8g2_font_stale_tr')!], 1)
-        );
+    it('forceRefresh and clearCatalogCaches re-fetch the static catalog', async () => {
+        clearCatalogCaches();
         const fetchImpl = fakeFetch({
-            'https://raw.githubusercontent.com/wiki/olikraus/u8g2/fntlistall.md': LIST_MD,
+            [CATALOG_URL]: STATIC_CATALOG,
         });
-        const result = await loadCatalog({fetchImpl: fetchImpl as typeof fetch, storage, forceRefresh: true});
-        expect(result.fromCache).toBe(false);
-        expect(result.fonts.map((f) => f.name)).not.toContain('u8g2_font_stale_tr');
+
+        await loadCatalog({fetchImpl: fetchImpl as typeof fetch});
+        await loadCatalog({fetchImpl: fetchImpl as typeof fetch, forceRefresh: true});
+        clearCatalogCaches();
+        await loadCatalog({fetchImpl: fetchImpl as typeof fetch});
+
+        const catalogCalls = fetchImpl.mock.calls.filter(([u]) => String(u) === CATALOG_URL);
+        expect(catalogCalls).toHaveLength(3);
+    });
+
+    it('throws when the static catalog yields no fonts', async () => {
+        clearCatalogCaches();
+        const fetchImpl = fakeFetch({
+            [CATALOG_URL]: staticCatalogBody([]),
+        });
+
+        await expect(loadCatalog({fetchImpl: fetchImpl as typeof fetch})).rejects.toThrow(
+            `Invalid font catalog at ${CATALOG_URL}`
+        );
     });
 
     it('still loads when the heights file is missing', async () => {
-        clearCatalogCaches(null);
-        const storage = memoryStorage();
+        clearCatalogCaches();
         const fetchImpl = fakeFetch({
-            'https://raw.githubusercontent.com/wiki/olikraus/u8g2/fntlistall.md': LIST_MD,
+            [CATALOG_URL]: STATIC_CATALOG,
         });
-        const result = await loadCatalog({fetchImpl: fetchImpl as typeof fetch, storage});
+        const result = await loadCatalog({fetchImpl: fetchImpl as typeof fetch});
         expect(result.fonts).toHaveLength(2);
         expect(result.fonts[0].height).toBe(0);
+    });
+
+    it('clearCatalogCaches removes the legacy localStorage catalog cache', () => {
+        localStorage.setItem('lopaka_u8g2_catalog_v1', 'stale');
+        clearCatalogCaches();
+        expect(localStorage.getItem('lopaka_u8g2_catalog_v1')).toBeNull();
     });
 });
 
 describe('memoised static data', () => {
     it('fetches heights and glyph index once until cleared', async () => {
-        clearCatalogCaches(null);
+        clearCatalogCaches();
         const fetchImpl = fakeFetch({
             '/u8g2-fonts/heights.json': JSON.stringify({heights: {a: 7}}),
             '/u8g2-fonts/glyph-index.json': JSON.stringify({fonts: {a: {ranges: [[65, 65]]}}}),
@@ -137,7 +170,7 @@ describe('memoised static data', () => {
         expect(calls.filter((u) => u.includes('heights'))).toHaveLength(1);
         expect(calls.filter((u) => u.includes('glyph-index'))).toHaveLength(1);
 
-        clearCatalogCaches(null);
+        clearCatalogCaches();
         await loadHeights({fetchImpl: fetchImpl as typeof fetch});
         expect(fetchImpl.mock.calls.map(([u]) => String(u)).filter((u) => u.includes('heights'))).toHaveLength(2);
     });

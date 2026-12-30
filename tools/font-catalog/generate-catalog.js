@@ -2,6 +2,7 @@
 /**
  * Generate the static U8g2 font catalog data served by the font browser:
  *
+ *   public/u8g2-fonts/catalog.json      {version, generatedAt, fonts: [{name, wikiUrl, groupSlug}]}
  *   public/u8g2-fonts/heights.json      {generatedAt, heights: {symbol: px}}
  *   public/u8g2-fonts/glyph-index.json  {version, generatedAt, fonts: {symbol: {ranges, count}}}
  *
@@ -13,6 +14,9 @@
  * each glyph header's width/height fields.
  *
  * Run:  node tools/font-catalog/generate-catalog.js
+ *       node tools/font-catalog/generate-catalog.js --catalog-only
+ *         (only rewrite catalog.json from the upstream list; skip the
+ *         per-font .c fetches used for heights/glyph coverage)
  * Requires Node 18+ (built-in fetch). Regenerate when the upstream list
  * grows; the generated files are committed under public/u8g2-fonts/.
  */
@@ -28,13 +32,67 @@ const CONCURRENCY = 20;
 const FONT_TIMEOUT_MS = 20000;
 const OUT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'public', 'u8g2-fonts');
 
-function parseFontNames(text) {
+// The three helpers below mirror `normalizeWikiUrl`, `normalizeGroupSlug`
+// and the extraction loop of `parseFontListMarkdown` in
+// `src/font-browser/catalog.ts`. Only the per-font {name, wikiUrl,
+// groupSlug} triples are stored in catalog.json; decomposition into
+// family/mode/charset stays client-side in `parseFontName`, so the two
+// implementations only need to agree on this extraction, not on naming.
+function normalizeWikiUrl(href) {
+    const h = href.trim();
+    if (!h) return null;
+    if (/^https?:\/\//i.test(h)) return h;
+    if (h.startsWith('/')) return `https://github.com${h}`;
+    const clean = h.replace(/^\.\//, '').replace(/^wiki\//, '');
+    if (clean.startsWith('fntgrp') || clean.startsWith('fntlist')) {
+        return `https://github.com/olikraus/u8g2/wiki/${clean}`;
+    }
+    return null;
+}
+
+function normalizeGroupSlug(raw) {
+    if (!raw) return null;
+    const grp = raw.toLowerCase().match(/fntgrp([a-z0-9_]+)/);
+    if (grp) return grp[1] || null;
+    const clean = raw
+        .toLowerCase()
+        .replace(/\[[^\]]+\]\([^)]+\)/g, ' ')
+        .replace(/[^a-z0-9]+/g, '')
+        .replace(/^fntgrp/, '');
+    return clean || null;
+}
+
+function parseFontList(text) {
     const seen = new Set();
+    const wikiByName = new Map();
+    const groupByName = new Map();
     const out = [];
-    for (const m of text.matchAll(/\bu8g2_font_\w+\b/g)) {
-        if (!seen.has(m[0])) {
-            seen.add(m[0]);
-            out.push(m[0]);
+
+    for (const line of text.split('\n')) {
+        const linkRe = /\[(u8g2_font_\w+)\]\(([^)]+)\)/g;
+        let lm;
+        while ((lm = linkRe.exec(line)) !== null) {
+            const url = normalizeWikiUrl(lm[2]);
+            if (url) wikiByName.set(lm[1], url);
+        }
+
+        const famLine = line.match(/\b(u8g2_font_\w+)\b\s+(.+?)\s*$/);
+        if (famLine) {
+            const gFromLink = line.match(/\((fntgrp[^)\s#]+)(?:#[^)]+)?\)/i);
+            const slug = (gFromLink && normalizeGroupSlug(gFromLink[1])) || normalizeGroupSlug(famLine[2]);
+            if (slug) groupByName.set(famLine[1], slug);
+        }
+
+        const matches = line.match(/\bu8g2_font_\w+\b/g);
+        if (!matches) continue;
+        for (const name of matches) {
+            if (seen.has(name)) continue;
+            seen.add(name);
+            out.push({
+                name,
+                wikiUrl: wikiByName.get(name) ?? null,
+                groupSlug: groupByName.get(name) ?? null,
+            });
         }
     }
     return out;
@@ -206,10 +264,26 @@ async function withConcurrency(items, concurrency, fn) {
 }
 
 async function main() {
+    const catalogOnly = process.argv.includes('--catalog-only');
     process.stderr.write('Fetching font list... ');
     const listText = await fetchText(FONT_LIST_URL, 30000);
-    const names = parseFontNames(listText);
+    const entries = parseFontList(listText);
+    if (entries.length === 0) {
+        throw new Error(`No fonts parsed from ${FONT_LIST_URL}`);
+    }
+    const names = entries.map((e) => e.name);
     process.stderr.write(`${names.length} fonts\n`);
+
+    await mkdir(OUT_DIR, {recursive: true});
+    if (catalogOnly) {
+        await writeFile(
+            path.join(OUT_DIR, 'catalog.json'),
+            JSON.stringify({version: 1, generatedAt: new Date().toISOString(), fonts: entries}),
+            'utf8'
+        );
+        process.stderr.write(`Done. ${entries.length} catalog entries -> ${OUT_DIR}/catalog.json\n`);
+        return;
+    }
 
     const heights = {};
     const fonts = {};
@@ -246,7 +320,11 @@ async function main() {
     });
 
     const generatedAt = new Date().toISOString();
-    await mkdir(OUT_DIR, {recursive: true});
+    await writeFile(
+        path.join(OUT_DIR, 'catalog.json'),
+        JSON.stringify({version: 1, generatedAt, fonts: entries}),
+        'utf8'
+    );
     await writeFile(
         path.join(OUT_DIR, 'heights.json'),
         JSON.stringify({generatedAt, heights}),

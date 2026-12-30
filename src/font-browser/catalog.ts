@@ -11,10 +11,6 @@
  */
 
 export const WIKI_BASE = 'https://github.com/olikraus/u8g2/wiki/fntgrp';
-export const FONT_LIST_URLS = [
-    'https://raw.githubusercontent.com/wiki/olikraus/u8g2/fntlistall.md',
-    'https://raw.githubusercontent.com/wiki/olikraus/u8g2/fntlistallplain.md',
-];
 /** Click-through target for a font's .c source on GitHub. */
 export const FONT_SOURCE_BASE =
     'https://github.com/olikraus/u8g2/blob/master/tools/font/build/single_font_files';
