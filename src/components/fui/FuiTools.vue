@@ -2,7 +2,7 @@
     lang="ts"
     setup
 >
-import { computed, toRefs } from 'vue';
+import { computed, onMounted, onUnmounted, toRefs } from 'vue';
 import { useSession } from '../../core/session';
 import { AbstractTool } from '../../editor/tools/abstract.tool';
 import { logEvent } from '../../utils';
@@ -52,9 +52,38 @@ function setActive(tool: AbstractTool, isLogged?: boolean) {
 function isActive(name: string) {
     return activeTool.value?.getName() === name;
 }
+
+function scaleUp() {
+    session.scaleUp();
+}
+
+function scaleDown() {
+    session.scaleDown();
+}
+
+const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.metaKey || event.ctrlKey) {
+        if (event.key === '=') {
+            event.preventDefault();
+            scaleUp();
+        }
+        if (event.key === '-') {
+            event.preventDefault();
+            scaleDown();
+        }
+    }
+};
+
+onMounted(() => {
+    window.addEventListener('keydown', handleKeyDown);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('keydown', handleKeyDown);
+});
 </script>
 <template>
-    <div class="fui-tools flex flex-col items-center gap-1 py-1">
+    <div class="fui-tools flex flex-col items-center gap-1 py-1 h-full">
         <div
             class="tooltip tooltip-right no-animation"
             :data-tip="$t('tools.select')"
@@ -103,6 +132,45 @@ function isActive(name: string) {
                 </button>
             </div>
         </template>
+        <div class="mt-auto flex flex-col items-center gap-1 w-full">
+            <div class="fui-tools__divider"></div>
+            <div
+                class="tooltip tooltip-right no-animation"
+                :data-tip="`${$t('editor.zoomIn')} (Ctrl+=)`"
+            >
+                <button
+                    class="fui-tools__btn"
+                    type="button"
+                    :aria-label="$t('editor.zoomIn')"
+                    tabindex="-1"
+                    @mousedown.prevent
+                    @click="scaleUp"
+                >
+                    <Icon
+                        type="zoom-in"
+                        primary
+                    ></Icon>
+                </button>
+            </div>
+            <div
+                class="tooltip tooltip-right no-animation"
+                :data-tip="`${$t('editor.zoomOut')} (Ctrl+-)`"
+            >
+                <button
+                    class="fui-tools__btn"
+                    type="button"
+                    :aria-label="$t('editor.zoomOut')"
+                    tabindex="-1"
+                    @mousedown.prevent
+                    @click="scaleDown"
+                >
+                    <Icon
+                        type="zoom-out"
+                        primary
+                    ></Icon>
+                </button>
+            </div>
+        </div>
     </div>
 </template>
 <style lang="css" scoped>

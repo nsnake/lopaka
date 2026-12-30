@@ -30,6 +30,8 @@ const zh: typeof en = {
         codeSettingsTip: '代码设置',
         closeCodePanelTip: '关闭代码面板',
         shortcutsTip: '快捷键',
+        zoomIn: '放大',
+        zoomOut: '缩小',
     },
     topbar: {
         library: '库：',

@@ -12,6 +12,14 @@ Feature: Editor workspace layout
     When the user clicks a drawing tool in the left strip
     Then that tool becomes active and is highlighted in the strip
 
+  Scenario: Zooming from the left tool strip
+    Given the editor is open
+    When the user clicks zoom in in the left tool strip
+    Then the canvas zoom level increases
+    When the user clicks zoom out in the left tool strip
+    Then the canvas zoom level decreases
+    And the zoom controls show their shortcut keys in tooltips when hovered
+
   Scenario: Managing layers from the left panel
     Given the editor has selected layers
     When the user activates the group action in the layers panel

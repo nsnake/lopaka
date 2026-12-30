@@ -10,7 +10,6 @@ import FuiCodeDrawer from '/src/components/fui/FuiCodeDrawer.vue';
 import Inspector from '/src/components/fui/inspector/Inspector.vue';
 import FuiSelectDisplay from '/src/components/fui/FuiSelectDisplay/FuiSelectDisplay.vue';
 import FuiSelectPlatform from '/src/components/fui/FuiSelectPlatform.vue';
-import FuiSelectScale from '/src/components/fui/FuiSelectScale.vue';
 import { useI18n } from 'vue-i18n';
 import FuiTools from '/src/components/fui/FuiTools.vue';
 import PaintBrushColorInput from './PaintBrushColorInput.vue';
@@ -314,7 +313,6 @@ function onMouseClick() {
                     <PaintBrushColorInput v-if="!readonly && shouldShowBrushControls" />
                 </div>
                 <div class="flex items-center gap-2">
-                    <FuiSelectScale></FuiSelectScale>
                     <div
                         v-if="!readonly"
                         ref="shortcutsRef"

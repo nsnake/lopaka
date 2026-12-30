@@ -31,6 +31,8 @@ export default {
         codeSettingsTip: 'Code settings',
         closeCodePanelTip: 'Close code panel',
         shortcutsTip: 'Shortcuts',
+        zoomIn: 'Zoom in',
+        zoomOut: 'Zoom out',
     },
     topbar: {
         library: 'Library:',
