@@ -12,7 +12,6 @@ import imageTemplate from '/src/platforms/templates/lvgl/image.pug';
 import { TextLayer } from '/src/core/layers/text.layer';
 import { bdfSources, gfxSources, u8g2cFonts } from '/src/draw/fonts/fontTypes';
 import { FontFormat } from '/src/draw/fonts/font';
-import { applySavedCodeSettings } from './code-settings';
 
 const props = defineProps<{
     updates: number;
@@ -60,13 +59,7 @@ const imageList = computed(() => {
         : ([] as PaintLayer[]);
 });
 
-const template = ref(
-    localStorage.getItem(`lopaka_${platform.value}_code_template`) ?? session.platforms[platform.value].getTemplate()
-);
-
-session.platforms[platform.value].setTemplate(template.value);
-const savedCodeSettings = JSON.parse(localStorage.getItem(`lopaka_${platform.value}_code_settings`)) ?? {};
-applySavedCodeSettings(session.platforms[platform.value].getTemplateSettings(), savedCodeSettings);
+const template = ref(session.platforms[platform.value].getTemplate());
 
 watch(template, (val) => {
     if (val) {

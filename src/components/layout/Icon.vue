@@ -30,6 +30,9 @@ import SliderIcon from '/src/assets/icons/slider.svg?component';
 import CheckBoxIcon from '/src/assets/icons/checkbox.svg?component';
 import TextAreaIcon from '/src/assets/icons/textarea.svg?component';
 import PolygonIcon from '/src/assets/icons/Polygon.svg?component';
+import CodeIcon from '/src/assets/icons/Code.svg?component';
+import KeyboardIcon from '/src/assets/icons/keyboard.svg?component';
+import UngroupIcon from '/src/assets/icons/ungroup.svg?component';
 import {
     CogIcon,
     CursorArrowRaysIcon,
@@ -151,6 +154,9 @@ const icons = {
     plus: PlusIcon,
     textarea: TextAreaIcon,
     polygon: PolygonIcon,
+    code: CodeIcon,
+    keyboard: KeyboardIcon,
+    ungroup: UngroupIcon,
 };
 
 const classList = computed(() => ({

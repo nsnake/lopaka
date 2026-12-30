@@ -25,6 +25,11 @@ const zh: typeof en = {
         flipperLiveView: '实时预览',
         flipperDisconnect: '断开连接',
         copiedToClipboard: '已复制到剪贴板',
+        exportCode: '导出到代码',
+        exportCodeTip: '显示或隐藏生成的代码',
+        codeSettingsTip: '代码设置',
+        closeCodePanelTip: '关闭代码面板',
+        shortcutsTip: '快捷键',
     },
     topbar: {
         library: '库：',
@@ -288,8 +293,15 @@ const zh: typeof en = {
         editVertices: '编辑顶点',
     },
     layers: {
+        title: '图层',
         emptyText: '空文本',
         unnamedLayer: '未命名图层',
+        actions: {
+            group: '分组',
+            ungroup: '取消分组',
+            merge: '合并为位图',
+            delete: '删除',
+        },
     },
     variable: {
         addVariable: '添加变量',

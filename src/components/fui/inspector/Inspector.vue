@@ -3,18 +3,15 @@
     setup
 >
 import { ComputedRef, UnwrapRef, computed, toRefs, ref, watch, nextTick } from 'vue';
-import { AbstractImageLayer } from '/src/core/layers/abstract-image.layer';
 import { AbstractLayer, TLayerModifier, TLayerModifiers, TModifierType } from '/src/core/layers/abstract.layer';
 import { useSession } from '/src/core/session';
 import { loadFont } from '/src/draw/fonts';
-import Button from '/src/components/layout/Button.vue';
 import Icon from '/src/components/layout/Icon.vue';
 import { PaintLayer } from '/src/core/layers/paint.layer';
 import TextEditable from '/src/components/layout/TextEditable.vue';
 import SelectFont from '/src/components/fui/inspector/SelectFont.vue';
 import { TextLayer } from '/src/core/layers/text.layer';
 import { TextAreaLayer } from '/src/core/layers/text-area.layer';
-import ShortcutsPanel from '/src/components/fui/inspector/ShortcutsPanel.vue';
 import ImageOperations from '/src/components/fui/inspector/ImageOperations.vue';
 import AlignButtons from './AlignButtons.vue';
 import SwitchInputVariable from '/src/components/fui/inspector/SwitchInputVariable.vue';
@@ -23,7 +20,6 @@ import { Project, ProjectScreen } from '/src/types';
 import { ButtonLayer } from '/src/core/layers/button.layer';
 import { CheckboxLayer } from '/src/core/layers/checkbox.layer';
 import { shouldShowInspectorParam } from './inspector-params';
-import { logEvent } from '/src/utils';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
@@ -188,16 +184,6 @@ const isFirstInColorGroup = (name: string) => colorGroups.value.firstOfGroup.has
 const isInColorGroup = (name: string) => colorGroups.value.inGroup.has(name as string);
 const getColorGroup = (name: string) => colorGroups.value.groups.get(name as string) || [];
 
-const isDeleteButtonVisible = computed(() => {
-    if (!props.readonly && (layerToMerge.value || activeLayer.value)) {
-        if (activeLayer.value?.getType() === 'paint' && !(activeLayer.value as PaintLayer).data) {
-            return false;
-        }
-        return true;
-    }
-    return false;
-});
-
 function updateLayerName(text) {
     activeLayer.value.setName(text);
     session.layersManager.update(); // Trigger reactivity for layers list
@@ -271,15 +257,6 @@ function onChangeVariable(event: Event, param: TLayerModifier, name: string) {
     session.virtualScreen.redraw();
 }
 
-function mergeLayers() {
-    session.layersManager.mergeLayers(
-        (session.layersManager.sorted as AbstractLayer[]).filter(
-            (l) => l.selected && (!(l instanceof AbstractImageLayer) || !l.overlay)
-        )
-    );
-    logEvent('button_merge');
-}
-
 function rememberLastFont(fontName) {
     session.editor.lastFontName = fontName;
 }
@@ -287,14 +264,6 @@ function rememberLastFont(fontName) {
 function rememberLastColor(color) {
     // session.setBrushColor(color);
     session.setLastColor(color);
-}
-
-function deleteLayers() {
-    const selected = session.layersManager.selected;
-    if (selected.length) {
-        // Remove every selected layer as one undoable change
-        session.layersManager.removeLayers(selected as AbstractLayer[]);
-    }
 }
 
 const LABELS = computed(() => ({
@@ -353,10 +322,6 @@ watch(textEditMode, () => {
 });
 </script>
 <template>
-    <ShortcutsPanel
-        v-if="!readonly && !layerToMerge && !activeLayer"
-        class="pt-1"
-    />
     <div
         class="text-lg pb-2 pt-1"
         v-if="layerToMerge"
@@ -649,29 +614,6 @@ watch(textEditMode, () => {
             :activeLayer="activeLayer"
             :project_id="project.id"
         />
-    </div>
-    <div
-        v-if="(activeLayer && !['icon', 'paint'].includes(activeLayer.getType())) || layerToMerge"
-        class="flex flex-row gap-2"
-    >
-        <Button
-            v-if="!readonly"
-            @click="mergeLayers"
-            :title="$t('inspector.mergeLayersTip')"
-        >
-            {{ $t('inspector.mergeToBitmap') }}
-        </Button>
-    </div>
-    <div
-        class="mt-2"
-        v-if="isDeleteButtonVisible"
-    >
-        <Button
-            danger
-            @click="deleteLayers"
-        >
-            {{ $t('common.delete') }}
-        </Button>
     </div>
 </template>
 <style

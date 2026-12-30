@@ -5,7 +5,6 @@
 import { computed, toRefs } from 'vue';
 import { useSession } from '../../core/session';
 import { AbstractTool } from '../../editor/tools/abstract.tool';
-import Button from '/src/components/layout/Button.vue';
 import { logEvent } from '../../utils';
 import Icon from '/src/components/layout/Icon.vue';
 
@@ -14,6 +13,36 @@ const session = useSession();
 const { platform } = toRefs(session.state);
 const tools = computed(() => session.editor.getSupportedTools(platform.value));
 const { activeTool } = toRefs(session.editor.state);
+
+// Tool groups are separated by thin dividers in the vertical tool strip.
+const TOOL_GROUPS: string[][] = [
+    ['image', 'paint', 'string', 'textarea'],
+    ['rect', 'panel', 'circle', 'ellipse', 'line', 'triangle', 'polygon'],
+    ['button', 'switch', 'slider', 'checkbox'],
+];
+
+const groupedTools = computed(() => {
+    const supported = Object.values(tools.value);
+    const assigned = new Set<string>();
+    const groups: AbstractTool[][] = [];
+
+    TOOL_GROUPS.forEach((group) => {
+        const groupTools = group
+            .map((name) => supported.find((tool) => tool.getName() === name))
+            .filter((tool): tool is AbstractTool => Boolean(tool));
+        groupTools.forEach((tool) => assigned.add(tool.getName()));
+        if (groupTools.length) {
+            groups.push(groupTools);
+        }
+    });
+
+    const remaining = supported.filter((tool) => !assigned.has(tool.getName()));
+    if (remaining.length) {
+        groups.push(remaining);
+    }
+
+    return groups;
+});
 
 function setActive(tool: AbstractTool, isLogged?: boolean) {
     session.editor.setTool(tool?.getName());
@@ -25,45 +54,82 @@ function isActive(name: string) {
 }
 </script>
 <template>
-    <div class="flex flex-row justify-center gap-1 items-center">
-        <div class="mr-3">
-            <Button
+    <div class="fui-tools flex flex-col items-center gap-1 py-1">
+        <div
+            class="tooltip tooltip-right no-animation"
+            :data-tip="$t('tools.select')"
+        >
+            <button
+                class="fui-tools__btn"
+                :class="{ 'fui-tools__btn--active': activeTool == null }"
+                type="button"
+                :aria-label="$t('tools.select')"
+                tabindex="-1"
+                @mousedown.prevent
                 @click="setActive(null, true)"
-                filled
-                secondary
-                isIcon
-                :noFocus="true"
-                :active="activeTool == null"
-                :title="$t('tools.select')"
             >
                 <Icon
                     type="select"
                     :primary="!!activeTool"
                     :class="{ 'text-black': activeTool == null }"
                 ></Icon>
-            </Button>
+            </button>
         </div>
-        <div
-            v-for="(tool, idx) in tools"
-            :class="{ 'mr-3': tool.getName() === 'image' }"
+        <template
+            v-for="(group, groupIndex) in groupedTools"
+            :key="groupIndex"
         >
-            <Button
-                :key="idx"
-                isIcon
-                filled
-                secondary
-                :noFocus="true"
-                @click="setActive(tool, true)"
-                :active="isActive(tool.getName())"
-                :title="tool.getTitle()"
+            <div class="fui-tools__divider"></div>
+            <div
+                v-for="tool in group"
+                :key="tool.getName()"
+                class="tooltip tooltip-right no-animation"
+                :data-tip="tool.getTitle()"
             >
-                <Icon
-                    :type="tool.getIcon()"
-                    :primary="!isActive(tool.getName())"
-                    :class="{ 'text-black': isActive(tool.getName()) }"
-                ></Icon>
-            </Button>
-        </div>
+                <button
+                    class="fui-tools__btn"
+                    :class="{ 'fui-tools__btn--active': isActive(tool.getName()) }"
+                    type="button"
+                    :aria-label="tool.getTitle()"
+                    tabindex="-1"
+                    @mousedown.prevent
+                    @click="setActive(tool, true)"
+                >
+                    <Icon
+                        :type="tool.getIcon()"
+                        :primary="!isActive(tool.getName())"
+                        :class="{ 'text-black': isActive(tool.getName()) }"
+                    ></Icon>
+                </button>
+            </div>
+        </template>
     </div>
 </template>
-<style lang="css"></style>
+<style lang="css" scoped>
+.fui-tools__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.fui-tools__btn:hover {
+    background: #222;
+}
+
+.fui-tools__btn--active {
+    background: var(--primary-color);
+}
+
+.fui-tools__divider {
+    width: 24px;
+    height: 1px;
+    margin: 2px 0;
+    background: var(--border-dark-color);
+}
+</style>

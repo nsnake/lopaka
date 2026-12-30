@@ -26,6 +26,11 @@ export default {
         flipperLiveView: 'Live View',
         flipperDisconnect: 'Disconnect',
         copiedToClipboard: 'Copied to clipboard',
+        exportCode: 'Export to code',
+        exportCodeTip: 'Show or hide the generated code',
+        codeSettingsTip: 'Code settings',
+        closeCodePanelTip: 'Close code panel',
+        shortcutsTip: 'Shortcuts',
     },
     topbar: {
         library: 'Library:',
@@ -289,8 +294,15 @@ export default {
         editVertices: 'edit vertices',
     },
     layers: {
+        title: 'Layers',
         emptyText: 'Empty text',
         unnamedLayer: 'Unnamed layer',
+        actions: {
+            group: 'Group',
+            ungroup: 'Ungroup',
+            merge: 'Merge to Bitmap',
+            delete: 'Delete',
+        },
     },
     variable: {
         addVariable: 'Add variable',

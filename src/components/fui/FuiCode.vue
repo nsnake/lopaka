@@ -121,8 +121,8 @@ onUnmounted(() => {
 </template>
 <style lang="css">
 .fui-code {
-    height: 25vh;
-    min-height: 200px;
+    height: 100%;
+    min-height: 0;
     color: var(--secondary-color);
     text-transform: none;
     overflow: auto;

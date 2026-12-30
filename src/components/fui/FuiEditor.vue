@@ -6,9 +6,7 @@ import { computed, onBeforeUnmount, onMounted, ref, ShallowRef, toRefs, watch } 
 import { Project, ProjectScreen } from '/src/types';
 import Button from '/src/components/layout/Button.vue';
 import FuiCanvas from '/src/components/fui/FuiCanvas.vue';
-import FuiCode from '/src/components/fui/FuiCode.vue';
-import FuiEditorSettings from '/src/components/fui/FuiCodeSettings.vue';
-import ImportFile from '/src/components/fui/ImportFile.vue';
+import FuiCodeDrawer from '/src/components/fui/FuiCodeDrawer.vue';
 import Inspector from '/src/components/fui/inspector/Inspector.vue';
 import FuiSelectDisplay from '/src/components/fui/FuiSelectDisplay/FuiSelectDisplay.vue';
 import FuiSelectPlatform from '/src/components/fui/FuiSelectPlatform.vue';
@@ -20,6 +18,8 @@ import PaintColorModeToggle from './PaintColorModeToggle.vue';
 import Icon from '/src/components/layout/Icon.vue';
 import FuiSelectColors from './FuiSelectColors.vue';
 import ImportImageWizard from './importImage/ImportImageWizard.vue';
+import ShortcutsPanel from '/src/components/fui/inspector/ShortcutsPanel.vue';
+import { initPlatformCodeSettings } from '/src/components/fui/code-settings';
 
 import { Point } from '/src/core/point';
 import { saveLayers, useSession } from '/src/core/session';
@@ -27,8 +27,6 @@ import { FlipperRPC } from '/src/flipper-rpc';
 import { FlipperPlatform } from '/src/platforms/flipper';
 import { logEvent } from '/src/utils';
 import { PaintLayer } from '/src/core/layers/paint.layer';
-import { Uint32RawPlatform } from '/src/platforms/uint32-raw';
-import { FreestylePlatform } from '/src/platforms/freestyle';
 import { U8g2Platform } from '/src/platforms/u8g2';
 import { addCustomImage } from '/src/core/session';
 import { createScreenAutosave } from '/src/core/screen-autosave';
@@ -45,19 +43,34 @@ const emit = defineEmits(['openPresenter', 'setInfoMessage', 'setErrorMessage'])
 
 const session = useSession();
 const { t } = useI18n();
-const { virtualScreen, state, platforms } = session;
+const { virtualScreen, state } = session;
 const { platform, warnings } = toRefs(state);
 const { immidiateUpdates } = toRefs(session.state);
 const flipper: ShallowRef<FlipperRPC> = ref(null);
 const uploading = ref(false);
-const { activeTool, activeLayer } = toRefs(session.editor.state);
+const codePanelOpen = ref(false);
+const shortcutsOpen = ref(false);
+const shortcutsRef = ref<HTMLElement | null>(null);
+const { activeTool } = toRefs(session.editor.state);
+
+// Apply saved template and code settings before any code is generated.
+function initCodeSettingsForPlatform(platformId: string | null) {
+    if (!platformId) {
+        return;
+    }
+    const targetPlatform = session.platforms[platformId];
+    if (targetPlatform) {
+        initPlatformCodeSettings(platformId, targetPlatform);
+    }
+}
+initCodeSettingsForPlatform(platform.value);
+watch(platform, (val) => initCodeSettingsForPlatform(val));
 
 const isFlipper = computed(() => platform.value === FlipperPlatform.id);
 const isSerialSupported = computed(() => window.navigator.serial !== undefined);
 const flipperPreviewBtnText = computed(() =>
     flipper.value ? t('editor.flipperDisconnect') : t('editor.flipperLiveView')
 );
-const isPlatformWithParser = computed(() => platforms[platform.value].hasParser());
 const platformFeatures = computed(() => session.getPlatformFeatures(platform.value));
 const isPlatformColored = computed(() => Boolean(platformFeatures.value?.hasRGBSupport));
 // Respect monochrome support flag for platforms that disable it.
@@ -116,14 +129,26 @@ watch(warnings, () => {
     setWarnings(session.state.warnings);
 });
 
+function onDocumentPointerDown(event: PointerEvent) {
+    if (!shortcutsOpen.value) {
+        return;
+    }
+    const target = event.target as Node | null;
+    if (shortcutsRef.value && target && !shortcutsRef.value.contains(target)) {
+        shortcutsOpen.value = false;
+    }
+}
+
 onMounted(() => {
     navigator.serial?.addEventListener('disconnect', flipperDisconnect);
+    document.addEventListener('pointerdown', onDocumentPointerDown);
 });
 
 onBeforeUnmount(() => {
     // Flush pending autosave so recent edits are not dropped on navigation.
     screenAutosave.flush();
     navigator.serial?.removeEventListener('disconnect', flipperDisconnect);
+    document.removeEventListener('pointerdown', onDocumentPointerDown);
     handleWizardClose();
 });
 
@@ -207,11 +232,8 @@ function updateScreenPreview(screen_id, imagePreview) {
     });
 }
 
-function copyCode() {
-    navigator.clipboard.writeText(session.generateCode().code).then(() => {
-        emit('setInfoMessage', t('editor.copiedToClipboard'));
-    });
-    logEvent('button_copy');
+function onCodeCopied() {
+    emit('setInfoMessage', t('editor.copiedToClipboard'));
 }
 
 function setWarnings(warnings) {
@@ -258,7 +280,10 @@ function onMouseClick() {
         class="fui-editor flex-grow border-t border-secondary"
         v-if="platform || isScreenNotFound"
     >
-        <div class="fui-editor__left -mb-8 border-r border-secondary">
+        <div class="fui-editor__tools border-r border-secondary">
+            <FuiTools v-if="!readonly"></FuiTools>
+        </div>
+        <div class="fui-editor__left border-r border-secondary">
             <slot name="left"></slot>
         </div>
         <div class="fui-editor__top pb-1">
@@ -272,7 +297,7 @@ function onMouseClick() {
                 ></FuiSelectColors>
             </div>
             <div
-                class="font-sans flex flex-row gap-4 justify-between"
+                class="font-sans flex flex-row gap-4 justify-between items-center"
                 v-if="isScreenLoaded && !isScreenNotFound"
             >
                 <div class="w-1/6 text-center">
@@ -285,11 +310,55 @@ function onMouseClick() {
                     </Button>
                 </div>
                 <div class="flex flex-1 items-center justify-center gap-4">
-                    <FuiTools v-if="!readonly"></FuiTools>
                     <PaintColorModeToggle v-if="!readonly && showColorModeToggle" />
                     <PaintBrushColorInput v-if="!readonly && shouldShowBrushControls" />
                 </div>
-                <FuiSelectScale></FuiSelectScale>
+                <div class="flex items-center gap-2">
+                    <FuiSelectScale></FuiSelectScale>
+                    <div
+                        v-if="!readonly"
+                        ref="shortcutsRef"
+                        class="relative flex items-center"
+                    >
+                        <div
+                            class="tooltip tooltip-bottom no-animation"
+                            :data-tip="$t('editor.shortcutsTip')"
+                        >
+                            <button
+                                class="fui-editor__icon-btn"
+                                type="button"
+                                tabindex="-1"
+                                @mousedown.prevent
+                                @click="shortcutsOpen = !shortcutsOpen"
+                            >
+                                <Icon
+                                    type="keyboard"
+                                    sm
+                                />
+                            </button>
+                        </div>
+                        <div
+                            v-if="shortcutsOpen"
+                            class="fui-shortcuts-popover absolute right-0 top-full mt-2 z-50 w-[340px] max-h-[70vh] overflow-y-auto rounded-md border border-secondary bg-base-200 p-3 shadow-lg"
+                        >
+                            <ShortcutsPanel />
+                        </div>
+                    </div>
+                    <Button
+                        v-if="!readonly"
+                        secondary
+                        filled
+                        :active="codePanelOpen"
+                        :title="$t('editor.exportCodeTip')"
+                        @click="codePanelOpen = !codePanelOpen"
+                    >
+                        <Icon
+                            type="code"
+                            sm
+                        />
+                        {{ $t('editor.exportCode') }}
+                    </Button>
+                </div>
             </div>
             <div
                 v-if="!isScreenLoaded && !isScreenNotFound"
@@ -320,52 +389,15 @@ function onMouseClick() {
                     :screen="screen"
                 />
             </div>
-            <div class="fui-editor__bottom flex flex-row justify-center pt-2 border-t border-secondary">
-                <div
-                    class="flex-1 relative"
-                    v-if="platform !== FreestylePlatform.id"
-                >
-                    <div class="absolute right-6 top-4 z-10 flex flex-row gap-2 content-center items-center">
-                        <template v-if="!readonly">
-                            <div
-                                class="tooltip tooltip-bottom no-animation"
-                                :data-tip="$t('editor.importCodeTip')"
-                            >
-                                <ImportFile
-                                    type="code"
-                                    title=""
-                                    v-if="isPlatformWithParser"
-                                >
-                                    <div class="rounded-full bg-secondary w-8 h-8 flex items-center justify-center">
-                                        <Icon
-                                            type="download"
-                                            pointer
-                                        />
-                                    </div>
-                                </ImportFile>
-                            </div>
-                        </template>
-                        <Button
-                            success
-                            filled
-                            :title="$t('editor.copySourceCodeTip')"
-                            @click="copyCode"
-                        >
-                            <Icon
-                                type="clipboard"
-                                pointer
-                            />
-                            {{ $t('editor.copy') }}
-                        </Button>
-                    </div>
-                    <FuiCode :readonly="readonly"></FuiCode>
-                </div>
-                <div class="fui-editor__bottom-right pl-4">
-                    <FuiEditorSettings
-                        :updates="immidiateUpdates"
-                        v-if="platform !== Uint32RawPlatform.id && platform !== FreestylePlatform.id"
-                    />
-                </div>
+            <div
+                v-if="codePanelOpen"
+                class="fui-editor__bottom border-t border-secondary pt-1"
+            >
+                <FuiCodeDrawer
+                    :readonly="readonly"
+                    @close="codePanelOpen = false"
+                    @copied="onCodeCopied"
+                />
             </div>
         </template>
     </div>
@@ -374,7 +406,7 @@ function onMouseClick() {
 .fui-editor {
     display: grid;
     margin: 0 auto;
-    grid-template-columns: 200px 1fr 220px;
+    grid-template-columns: 48px 200px minmax(0, 1fr) 220px;
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-column-gap: 8px;
     grid-row-gap: 8px;
@@ -383,41 +415,61 @@ function onMouseClick() {
     min-height: 0;
 }
 
-.fui-editor__left {
+.fui-editor__tools {
     grid-area: 1 / 1 / 4 / 2;
+    min-height: 0;
+}
+
+.fui-editor__left {
+    grid-area: 1 / 2 / 4 / 3;
+    min-height: 0;
     max-height: 100%;
+    overflow: hidden;
 }
 
 .fui-editor__top {
-    grid-area: 1 / 2;
+    grid-area: 1 / 3 / 2 / 4;
+    position: relative;
+    z-index: 30;
 }
 
 .fui-editor__main {
-    /* width: 100%;
-    grid-area: 2 / 2;
+    grid-area: 2 / 3 / 3 / 4;
     min-height: 0;
-    max-height: 80vh;
+    max-height: 100%;
     display: flex;
     flex-direction: column;
-    overflow: auto; */
+    overflow: hidden;
 }
 
 .fui-editor__main-right {
-    grid-area: 1 / 3 / 3 / 4;
+    grid-area: 1 / 4 / 3 / 5;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .fui-editor__bottom {
     margin: 0 auto;
-    grid-area: 3 / 2 / 3 / 4;
+    grid-area: 3 / 3 / 4 / 5;
     width: 100%;
     min-height: 0;
 }
 
-.fui-editor__bottom-right {
-    min-width: 230px;
-    height: 0;
-    min-height: 100%;
-    overflow-y: auto;
+.fui-editor__icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    border: none;
+    background: transparent;
+    color: var(--primary-color);
+    cursor: pointer;
+}
+
+.fui-editor__icon-btn:hover {
+    background: #222;
 }
 
 .fui-editor__canvas {

@@ -4,10 +4,13 @@
 >
 import { computed, reactive, ref } from 'vue';
 import { AbstractLayer } from '../../../core/layers/abstract.layer';
+import { AbstractImageLayer } from '../../../core/layers/abstract-image.layer';
 import { useSession } from '../../../core/session';
 import type { LayerReorderEntry } from '/src/core/layers-manager';
 import { PaintLayer } from '/src/core/layers/paint.layer';
+import Button from '/src/components/layout/Button.vue';
 import Icon from '/src/components/layout/Icon.vue';
+import { logEvent } from '../../../utils';
 import FuiLayersListItem from './FuiLayersListItem.vue';
 
 type LayerNode = { type: 'layer'; layer: AbstractLayer };
@@ -64,6 +67,82 @@ const disabled = computed(
         session.editor.state.activeLayer?.getType() === 'paint' &&
         !(session.editor.state.activeLayer as PaintLayer).data
 );
+
+const selectedLayers = computed(() => {
+    session.state.selectionUpdates;
+    session.state.immidiateUpdates;
+    return session.layersManager.selected as AbstractLayer[];
+});
+
+const canGroup = computed(() => selectedLayers.value.length > 0);
+const canUngroup = computed(() => selectedLayers.value.some((layer) => Boolean(layer.group)));
+const canMerge = computed(() => {
+    const selected = selectedLayers.value;
+    if (selected.length > 1) {
+        return true;
+    }
+    if (selected.length === 1) {
+        return !['icon', 'paint'].includes(selected[0].getType());
+    }
+    return false;
+});
+const canDelete = computed(() => {
+    const selected = selectedLayers.value;
+    if (!selected.length) {
+        return false;
+    }
+    if (selected.length === 1 && selected[0].getType() === 'paint' && !(selected[0] as PaintLayer).data) {
+        return false;
+    }
+    return true;
+});
+
+function applyGroupChange(before: { uid: string; group: string | null }[], after: { uid: string; group: string | null }[]) {
+    const change = { type: 'group' as const, layer: null, state: { before, after } };
+    session.history.push(change);
+    session.history.pushRedo(change);
+}
+
+function groupSelected() {
+    const selected = selectedLayers.value;
+    if (!selected.length) {
+        return;
+    }
+    const before = selected.map((layer) => ({ uid: layer.uid, group: layer.group ?? null }));
+    session.layersManager.group(selected);
+    const after = selected.map((layer) => ({ uid: layer.uid, group: layer.group ?? null }));
+    applyGroupChange(before, after);
+    session.virtualScreen.redraw();
+}
+
+function ungroupSelected() {
+    const selected = selectedLayers.value;
+    if (!selected.length) {
+        return;
+    }
+    const before = selected.map((layer) => ({ uid: layer.uid, group: layer.group ?? null }));
+    session.layersManager.ungroup(selected);
+    const after = selected.map((layer) => ({ uid: layer.uid, group: layer.group ?? null }));
+    applyGroupChange(before, after);
+    session.virtualScreen.redraw();
+}
+
+function mergeSelected() {
+    session.layersManager.mergeLayers(
+        (session.layersManager.sorted as AbstractLayer[]).filter(
+            (layer) => layer.selected && (!(layer instanceof AbstractImageLayer) || !layer.overlay)
+        )
+    );
+    logEvent('button_merge');
+}
+
+function deleteSelected() {
+    const selected = selectedLayers.value;
+    if (selected.length) {
+        // Remove every selected layer as one undoable change.
+        session.layersManager.removeLayers(selected);
+    }
+}
 
 const tree = computed<LayerTreeNode[]>(() => {
     session.state.immidiateUpdates;
@@ -581,13 +660,74 @@ function groupLayerDropClasses(group: string, layerUid: string) {
 </script>
 
 <template>
-    <ul
-        ref="container"
-        class="menu menu-xs w-[200px] p-0 layers-list flex-nowrap"
-        @dragover="onDragOver"
-        @drop="onDrop"
-        @dragleave="onDragLeave"
-    >
+    <div class="fui-layers">
+        <div class="fui-layers__header flex items-center justify-between px-1 pb-1">
+            <span class="text-sm font-bold">{{ $t('layers.title') }}</span>
+            <div
+                v-if="!readonly"
+                class="flex items-center gap-1"
+            >
+                <Button
+                    isIcon
+                    xs
+                    variant="primary border-secondary"
+                    :disabled="!canGroup"
+                    :title="`${$t('layers.actions.group')} (Ctrl+G)`"
+                    @click="groupSelected"
+                >
+                    <Icon
+                        type="rect-group"
+                        sm
+                    />
+                </Button>
+                <Button
+                    isIcon
+                    xs
+                    variant="primary border-secondary"
+                    :disabled="!canUngroup"
+                    :title="`${$t('layers.actions.ungroup')} (Ctrl+Shift+G)`"
+                    @click="ungroupSelected"
+                >
+                    <Icon
+                        type="ungroup"
+                        sm
+                    />
+                </Button>
+                <Button
+                    isIcon
+                    xs
+                    variant="primary border-secondary"
+                    :disabled="!canMerge"
+                    :title="$t('layers.actions.merge')"
+                    @click="mergeSelected"
+                >
+                    <Icon
+                        type="stack"
+                        sm
+                    />
+                </Button>
+                <Button
+                    isIcon
+                    xs
+                    variant="primary border-secondary"
+                    :disabled="!canDelete"
+                    :title="`${$t('layers.actions.delete')} (Del)`"
+                    @click="deleteSelected"
+                >
+                    <Icon
+                        type="trash"
+                        sm
+                    />
+                </Button>
+            </div>
+        </div>
+        <ul
+            ref="container"
+            class="menu menu-xs w-full p-0 layers-list flex-nowrap flex-1 min-h-0"
+            @dragover="onDragOver"
+            @drop="onDrop"
+            @dragleave="onDragLeave"
+        >
         <template
             v-for="(node, index) in tree"
             :key="node.type === 'group' ? `group-${node.group}` : node.layer.uid"
@@ -673,7 +813,8 @@ function groupLayerDropClasses(group: string, layerUid: string) {
                 </div>
             </li>
         </template>
-    </ul>
+        </ul>
+    </div>
 </template>
 
 <style lang="css">
@@ -718,10 +859,18 @@ function groupLayerDropClasses(group: string, layerUid: string) {
     color: #999;
 }
 
+.fui-layers {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
 .layers-list {
     overflow-y: auto;
     overflow-x: hidden;
-    max-height: calc(87vh - 100px);
+    flex: 1;
+    min-height: 0;
 }
 
 .group-row {

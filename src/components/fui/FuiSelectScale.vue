@@ -43,7 +43,7 @@ onUnmounted(() => {
 });
 </script>
 <template>
-    <div class="flex flex-row items-center mr-16">
+    <div class="flex flex-row items-center">
         <label
             for="canvas-scale"
             class="text-sm pr-1 pb-1"
