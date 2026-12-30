@@ -13,7 +13,6 @@ import Inspector from '/src/components/fui/inspector/Inspector.vue';
 import FuiSelectDisplay from '/src/components/fui/FuiSelectDisplay/FuiSelectDisplay.vue';
 import FuiSelectPlatform from '/src/components/fui/FuiSelectPlatform.vue';
 import FuiSelectScale from '/src/components/fui/FuiSelectScale.vue';
-import LanguageSelect from './LanguageSelect.vue';
 import { useI18n } from 'vue-i18n';
 import FuiTools from '/src/components/fui/FuiTools.vue';
 import PaintBrushColorInput from './PaintBrushColorInput.vue';
@@ -271,7 +270,6 @@ function onMouseClick() {
                     v-if="platform !== U8g2Platform.id && platform !== FlipperPlatform.id"
                     :key="platform"
                 ></FuiSelectColors>
-                <LanguageSelect></LanguageSelect>
             </div>
             <div
                 class="font-sans flex flex-row gap-4 justify-between"

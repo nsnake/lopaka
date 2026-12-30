@@ -166,9 +166,13 @@ be used as an open proxy.
   reported as missing.
 * Re-uploading a font with the same name replaces the previous one; a font
   still used by a layer cannot be deleted from the menu.
-* The standalone font preview page at `/font-preview.html` also accepts
-  `.c` files and can export them as BDF (drop the exported file into
-  `src/draw/fonts/bdf/` and restart the dev server to bundle the font).
+* The font browser at `/fonts` lists the full upstream U8g2 catalog
+  (cached locally, with a manual refresh button) and `/fonts/<symbol>`
+  previews any font with arbitrary text, a glyph browser, local `.c`/`.bdf`
+  loading and BDF/GFX export. Fonts can be sent straight into the editor
+  on the U8g2 platform. Regenerate the bundled height/glyph indexes with
+  `pnpm font-catalog`. The legacy `/font-preview.html` address redirects
+  to the catalog.
 * A small sample font for trying this out is included in the tests:
   `src/draw/fonts/__fixtures__/u8g2_font_boutique_bitmap_7x7_t_chinese1.c`
   (contains 你好中文， but not 世界/预览， which conveniently demonstrates

@@ -37,7 +37,6 @@ export default defineConfig({
             treeshake: true,
             input: {
                 app: resolve(__dirname, 'index.html'),
-                fontPreview: resolve(__dirname, 'font-preview.html'),
             },
         },
     },
@@ -51,8 +50,10 @@ export default defineConfig({
         // Dev access to the local U8g2 font service (tools/font-service):
         // with u8g2FontBase '/fonts' in public/config.js, catalog fonts are
         // served same-origin through this proxy instead of hitting the CDN.
+        // The regex limits the proxy to font files and the service index so
+        // the SPA's own /fonts and /fonts/<symbol> routes are not proxied.
         proxy: {
-            '/fonts': {
+            '^/fonts/(index\\.json|[^/]+\\.c)$': {
                 target: process.env.U8G2_FONT_SERVICE_URL || 'http://127.0.0.1:8787',
                 changeOrigin: true,
             },

@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "font-service": "node tools/font-service/server.js",
+    "font-catalog": "node tools/font-catalog/generate-catalog.js",
     "test": "vitest --mode test --run",
     "test-dev": "vitest --mode test",
     "test-report": "vitest --coverage.enabled true --run",

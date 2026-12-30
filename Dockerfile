@@ -23,6 +23,9 @@ RUN rm -rf /usr/share/nginx/html/*
 # Copy only build output
 COPY --from=build-stage /app/dist /usr/share/nginx/html
 
+# SPA history-mode fallback for client-side routes (/fonts, ...)
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
 # Remove source maps to save space
 RUN find /usr/share/nginx/html -name "*.map" -type f -delete
 
