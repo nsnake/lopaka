@@ -7,6 +7,7 @@ import { Project, ProjectScreen } from '/src/types';
 import Button from '/src/components/layout/Button.vue';
 import FuiCanvas from '/src/components/fui/FuiCanvas.vue';
 import FuiCodeDrawer from '/src/components/fui/FuiCodeDrawer.vue';
+import FuiAiPanel from '/src/components/fui/FuiAiPanel.vue';
 import Inspector from '/src/components/fui/inspector/Inspector.vue';
 import FuiSelectDisplay from '/src/components/fui/FuiSelectDisplay/FuiSelectDisplay.vue';
 import FuiSelectPlatform from '/src/components/fui/FuiSelectPlatform.vue';
@@ -45,6 +46,14 @@ const { platform, warnings, codePanelOpen } = toRefs(state);
 const { immidiateUpdates } = toRefs(session.state);
 const flipper: ShallowRef<FlipperRPC> = ref(null);
 const uploading = ref(false);
+const aiPanelOpen = ref(false);
+
+// The bottom drawer hosts one panel at a time (code or AI) to avoid overlapping grid areas.
+// codePanelOpen lives in session state (shared with the top-nav editor menu).
+function toggleAiPanel() {
+    aiPanelOpen.value = !aiPanelOpen.value;
+    if (aiPanelOpen.value) codePanelOpen.value = false;
+}
 const { activeTool } = toRefs(session.editor.state);
 
 // Apply saved template and code settings before any code is generated.
@@ -299,6 +308,22 @@ function onMouseClick() {
                     <PaintColorModeToggle v-if="!readonly && showColorModeToggle" />
                     <PaintBrushColorInput v-if="!readonly && shouldShowBrushControls" />
                 </div>
+                <div class="flex items-center gap-2">
+                    <Button
+                        v-if="!readonly"
+                        secondary
+                        filled
+                        :active="aiPanelOpen"
+                        :title="$t('ai.openTip')"
+                        @click="toggleAiPanel"
+                    >
+                        <Icon
+                            type="ai"
+                            sm
+                        />
+                        {{ $t('ai.title') }}
+                    </Button>
+                </div>
             </div>
             <div
                 v-if="!isScreenLoaded && !isScreenNotFound"
@@ -338,6 +363,15 @@ function onMouseClick() {
                     @close="codePanelOpen = false"
                     @copied="onCodeCopied"
                     @exported="onCodeExported"
+                />
+            </div>
+            <div
+                v-if="aiPanelOpen"
+                class="fui-editor__bottom border-t border-secondary pt-1"
+            >
+                <FuiAiPanel
+                    :readonly="readonly"
+                    @close="aiPanelOpen = false"
                 />
             </div>
         </template>

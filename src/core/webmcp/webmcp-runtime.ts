@@ -65,6 +65,43 @@ function randomMountId(prefix: string): string {
     return `${prefix}-${Math.random().toString(36).slice(2)}`;
 }
 
+/** Live context source for a session; every field is read at invocation time. Shared by WebMCP registration and the in-app AI tools. */
+export function buildWebMcpContextSource(session: Session, mountId: string): TWebMcpContextSource {
+    return {
+        mountId,
+        platform: session.state.platform,
+        displayWidth: session.state.display?.x ?? 0,
+        displayHeight: session.state.display?.y ?? 0,
+    };
+}
+
+/** Capability snapshot source for the context tools; re-read on each invocation. */
+export function buildWebMcpCapabilitySource(session: Session): TWebMcpCapabilitySource {
+    return {
+        platform: session.state.platform ?? null,
+        display: {x: session.state.display?.x ?? 0, y: session.state.display?.y ?? 0},
+        creatableLayerTypes: [...supportedWebMcpLayerTypes(session)],
+        features: session.getPlatformFeatures?.(),
+        paintColorMode: session.state.paintColorMode,
+    };
+}
+
+/** Build the full tool set for the session's current platform/display. Shared by registration and the AI adapter. */
+export function buildCurrentWebMcpTools(session: Session, mountId: string): TWebMcpTool[] {
+    const catalogRef: {current: TWebMcpToolDescriptor[]} = {current: []};
+    const getContextSource = () => buildWebMcpContextSource(session, mountId);
+    const definitions = [
+        ...buildWebMcpContextTools({
+            getContextSource,
+            getCapabilitySource: () => buildWebMcpCapabilitySource(session),
+            getCatalog: () => catalogRef.current,
+        }),
+        ...buildWebMcpEditorTools({session, getContextSource}),
+    ];
+    catalogRef.current = buildWebMcpToolCatalog(definitions);
+    return definitions;
+}
+
 export function createWebMcpRuntime(modelContext: TWebMcpModelContext | null): TWebMcpRuntime {
     // The reactive session proxy is structurally the editor session the tools expect.
     const session = useSession() as unknown as Session;
@@ -75,34 +112,10 @@ export function createWebMcpRuntime(modelContext: TWebMcpModelContext | null): T
     let refreshScheduled = false;
     let lastRegistrationKey: string | null = null;
 
-    const editorContext = (): TWebMcpContextSource => ({
-        mountId,
-        platform: session.state.platform,
-        displayWidth: session.state.display?.x ?? 0,
-        displayHeight: session.state.display?.y ?? 0,
-    });
-
-    const readCapabilities = (): TWebMcpCapabilitySource => ({
-        platform: session.state.platform ?? null,
-        display: {x: session.state.display?.x ?? 0, y: session.state.display?.y ?? 0},
-        creatableLayerTypes: [...supportedWebMcpLayerTypes(session)],
-        features: session.getPlatformFeatures?.(),
-        paintColorMode: session.state.paintColorMode,
-    });
+    const editorContext = (): TWebMcpContextSource => buildWebMcpContextSource(session, mountId);
 
     function buildCurrentTools(): TWebMcpTool[] {
-        const catalogRef: {current: TWebMcpToolDescriptor[]} = {current: []};
-        const getContextSource = editorContext;
-        const definitions = [
-            ...buildWebMcpContextTools({
-                getContextSource,
-                getCapabilitySource: readCapabilities,
-                getCatalog: () => catalogRef.current,
-            }),
-            ...buildWebMcpEditorTools({session, getContextSource}),
-        ];
-        catalogRef.current = buildWebMcpToolCatalog(definitions);
-        return definitions;
+        return buildCurrentWebMcpTools(session, mountId);
     }
 
     async function registerCurrentTools() {

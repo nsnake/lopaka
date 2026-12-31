@@ -90,6 +90,13 @@ interface Window {
     LOPAKA_CONFIG?: {
         /** Base URL serving U8g2 .c font files (font service or CDN). */
         u8g2FontBase?: string;
+        /** Deployment defaults for the in-app AI panel. Never put an API key here. */
+        ai?: {
+            /** OpenAI-compatible base URL of the model service. */
+            baseUrl?: string;
+            /** Default model name offered in the AI panel settings. */
+            model?: string;
+        };
     };
 }
 

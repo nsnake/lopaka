@@ -38,6 +38,15 @@ Draw any graphics and use generated code in your Arduino, ESP32 or STM32project!
 
 With WebMCP, you can ask a compatible AI assistant to work with your Lopaka design in plain language: it can inspect the screen and generated code, create and edit layers, arrange them, place built-in icons or images you have already imported, and adjust screen settings—while you stay in control of the result.
 
+## AI assistant (BYOK)
+
+The editor also ships a built-in AI panel (toolbar → **AI assistant**) that works in any modern browser, no WebMCP support needed. Describe the screen you want and a model you configure builds it by calling the same editor tools — one undo step reverts a whole request.
+
+- Configure an OpenAI-compatible endpoint in the panel: base URL (for example `https://api.openai.com/v1`, a gateway, or a local server such as Ollama/LM Studio at `http://localhost:11434/v1`), model name, and optionally an API key. Local servers usually need no key.
+- The model must support tool calling; enable **Send canvas screenshots** for vision-capable models so the assistant can look at its result.
+- Your API key is stored only in the current browser's local storage and sent only to the endpoint you configured. Deployments may preset a default base URL/model via `window.LOPAKA_CONFIG.ai` in `public/config.js` (never put a key there).
+- Usage costs are charged by your chosen provider to your own account.
+
 ## Supported platforms
 * TFT_eSPI
 * u8g2

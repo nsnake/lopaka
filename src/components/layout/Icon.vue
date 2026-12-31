@@ -72,6 +72,7 @@ import {
     CheckIcon,
     PlusIcon,
     ArrowRightEndOnRectangleIcon,
+    SparklesIcon,
 } from '@heroicons/vue/24/outline';
 import { StarIcon as StarSolidIcon, XMarkIcon } from '@heroicons/vue/24/solid';
 
@@ -157,6 +158,8 @@ const icons = {
     textarea: TextAreaIcon,
     polygon: PolygonIcon,
     code: CodeIcon,
+    ai: SparklesIcon,
+    sparkles: SparklesIcon,
     keyboard: KeyboardIcon,
     ungroup: UngroupIcon,
 };
