@@ -3,8 +3,10 @@
     setup
 >
 import { defineProps, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useSession } from '../../core/session';
 import { logEvent, readTextFileAsync } from '../../utils';
+import { IMPORT_ACCEPT, importFromText } from '../../core/page-transfer';
 
 const props = defineProps<{
     title: string;
@@ -17,6 +19,7 @@ const props = defineProps<{
 const emit = defineEmits(['setActiveTab', 'uploading']);
 
 const fileInput = ref(null);
+const { t } = useI18n();
 
 const session = useSession();
 const fileLoadedCounter = ref(0);
@@ -27,9 +30,16 @@ async function onFileChange(e) {
     if (!file?.name) {
         return;
     }
-    const fileResult = await readTextFileAsync(file);
-    session.importCode(fileResult, true);
-    emit('setActiveTab', 'code');
+    try {
+        const fileResult = await readTextFileAsync(file);
+        await importFromText(session, fileResult);
+        emit('setActiveTab', 'code');
+    } catch (error) {
+        session.state.warnings = [
+            ...session.state.warnings,
+            t('editorMenu.importFailed', { error: error?.message ?? error }),
+        ];
+    }
 
     isLoading.value = false;
     resetFileInput();
@@ -49,7 +59,7 @@ function resetFileInput() {
         <input
             type="file"
             style="position: fixed; top: -100%"
-            :accept="type === 'image' ? 'image/*' : '.c,.cpp,.ino,.txt,.xbm'"
+            :accept="type === 'image' ? 'image/*' : IMPORT_ACCEPT"
             @change="onFileChange"
             ref="fileInput"
             :key="fileLoadedCounter"

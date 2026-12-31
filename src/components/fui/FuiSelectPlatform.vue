@@ -2,15 +2,16 @@
     lang="ts"
     setup
 >
-import { toRefs, watch } from 'vue';
+import { toRefs } from 'vue';
 import { useSession } from '../../core/session';
 
 const session = useSession();
 const { preparePlatform } = session;
 const { platform } = toRefs(session.state);
-watch(platform, async (val) => {
-    await preparePlatform(val, true);
-});
+
+function selectPlatform(event: Event) {
+    preparePlatform((event.target as HTMLSelectElement).value, true);
+}
 </script>
 <template>
     <div class="fui-select fui-platforms">
@@ -23,7 +24,8 @@ watch(platform, async (val) => {
         <select
             id="library"
             class="fui-select__select fui-form-input"
-            v-model="platform"
+            :value="platform"
+            @change="selectPlatform"
         >
             <template
                 v-for="(p, idx) in session.platforms"

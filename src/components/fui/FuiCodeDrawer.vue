@@ -4,7 +4,7 @@
 >
 import { computed, onBeforeUnmount, onMounted, ref, toRefs } from 'vue';
 import { useSession } from '../../core/session';
-import { logEvent } from '../../utils';
+import { downloadAsFile, logEvent } from '../../utils';
 import Button from '/src/components/layout/Button.vue';
 import Icon from '/src/components/layout/Icon.vue';
 import ImportFile from '/src/components/fui/ImportFile.vue';
@@ -12,12 +12,13 @@ import FuiCode from '/src/components/fui/FuiCode.vue';
 import FuiCodeSettings from '/src/components/fui/FuiCodeSettings.vue';
 import { Uint32RawPlatform } from '/src/platforms/uint32-raw';
 import { FreestylePlatform } from '/src/platforms/freestyle';
+import { buildCodeExport } from '/src/core/page-transfer';
 
 defineProps<{
     readonly?: boolean;
 }>();
 
-const emit = defineEmits(['close', 'copied']);
+const emit = defineEmits(['close', 'copied', 'exported']);
 
 const session = useSession();
 const { platform, immidiateUpdates } = toRefs(session.state);
@@ -101,6 +102,17 @@ function copyCode() {
     });
     logEvent('button_copy');
 }
+
+function exportCodeToFile() {
+    try {
+        const { filename, content } = buildCodeExport(session);
+        downloadAsFile(filename, new Blob([content], { type: 'text/plain;charset=utf-8' }), 'blob');
+        emit('exported');
+        logEvent('button_export_code_file');
+    } catch (error) {
+        session.state.warnings = [...session.state.warnings, String(error?.message ?? error)];
+    }
+}
 </script>
 <template>
     <div
@@ -144,6 +156,19 @@ function copyCode() {
                         pointer
                     />
                     {{ $t('editor.copy') }}
+                </Button>
+                <Button
+                    success
+                    filled
+                    :title="$t('editor.exportCodeFileTip')"
+                    @click="exportCodeToFile"
+                >
+                    <Icon
+                        type="download-tray"
+                        sm
+                        pointer
+                    />
+                    {{ $t('editor.exportCodeFile') }}
                 </Button>
                 <div
                     v-if="showCodeSettings"

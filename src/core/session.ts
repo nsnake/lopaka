@@ -56,6 +56,7 @@ export type TSessionState = {
     brushColor: string;
     paintColorMode: 'rgb' | 'monochrome';
     screenTitle: string;
+    codePanelOpen: boolean;
     imageWizard: {
         isOpen: boolean;
         onSaveCallback?: (processedImagesArr: any[]) => void;
@@ -107,6 +108,7 @@ export class Session {
         brushColor: '#ffffff',
         paintColorMode: 'monochrome',
         screenTitle: '',
+        codePanelOpen: false,
         imageWizard: {
             isOpen: false,
             onSaveCallback: null,

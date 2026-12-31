@@ -14,10 +14,8 @@ import { useI18n } from 'vue-i18n';
 import FuiTools from '/src/components/fui/FuiTools.vue';
 import PaintBrushColorInput from './PaintBrushColorInput.vue';
 import PaintColorModeToggle from './PaintColorModeToggle.vue';
-import Icon from '/src/components/layout/Icon.vue';
 import FuiSelectColors from './FuiSelectColors.vue';
 import ImportImageWizard from './importImage/ImportImageWizard.vue';
-import ShortcutsPanel from '/src/components/fui/inspector/ShortcutsPanel.vue';
 import { initPlatformCodeSettings } from '/src/components/fui/code-settings';
 
 import { Point } from '/src/core/point';
@@ -43,13 +41,10 @@ const emit = defineEmits(['openPresenter', 'setInfoMessage', 'setErrorMessage'])
 const session = useSession();
 const { t } = useI18n();
 const { virtualScreen, state } = session;
-const { platform, warnings } = toRefs(state);
+const { platform, warnings, codePanelOpen } = toRefs(state);
 const { immidiateUpdates } = toRefs(session.state);
 const flipper: ShallowRef<FlipperRPC> = ref(null);
 const uploading = ref(false);
-const codePanelOpen = ref(false);
-const shortcutsOpen = ref(false);
-const shortcutsRef = ref<HTMLElement | null>(null);
 const { activeTool } = toRefs(session.editor.state);
 
 // Apply saved template and code settings before any code is generated.
@@ -128,26 +123,14 @@ watch(warnings, () => {
     setWarnings(session.state.warnings);
 });
 
-function onDocumentPointerDown(event: PointerEvent) {
-    if (!shortcutsOpen.value) {
-        return;
-    }
-    const target = event.target as Node | null;
-    if (shortcutsRef.value && target && !shortcutsRef.value.contains(target)) {
-        shortcutsOpen.value = false;
-    }
-}
-
 onMounted(() => {
     navigator.serial?.addEventListener('disconnect', flipperDisconnect);
-    document.addEventListener('pointerdown', onDocumentPointerDown);
 });
 
 onBeforeUnmount(() => {
     // Flush pending autosave so recent edits are not dropped on navigation.
     screenAutosave.flush();
     navigator.serial?.removeEventListener('disconnect', flipperDisconnect);
-    document.removeEventListener('pointerdown', onDocumentPointerDown);
     handleWizardClose();
 });
 
@@ -235,6 +218,10 @@ function onCodeCopied() {
     emit('setInfoMessage', t('editor.copiedToClipboard'));
 }
 
+function onCodeExported() {
+    emit('setInfoMessage', t('editor.codeExportedToFile'));
+}
+
 function setWarnings(warnings) {
     warnings.forEach((warning, idx) => {
         setTimeout(() => warnings.shift(), 3000 * (1 + idx));
@@ -312,51 +299,6 @@ function onMouseClick() {
                     <PaintColorModeToggle v-if="!readonly && showColorModeToggle" />
                     <PaintBrushColorInput v-if="!readonly && shouldShowBrushControls" />
                 </div>
-                <div class="flex items-center gap-2">
-                    <div
-                        v-if="!readonly"
-                        ref="shortcutsRef"
-                        class="relative flex items-center"
-                    >
-                        <div
-                            class="tooltip tooltip-bottom no-animation"
-                            :data-tip="$t('editor.shortcutsTip')"
-                        >
-                            <button
-                                class="fui-editor__icon-btn"
-                                type="button"
-                                tabindex="-1"
-                                @mousedown.prevent
-                                @click="shortcutsOpen = !shortcutsOpen"
-                            >
-                                <Icon
-                                    type="keyboard"
-                                    sm
-                                />
-                            </button>
-                        </div>
-                        <div
-                            v-if="shortcutsOpen"
-                            class="fui-shortcuts-popover absolute right-0 top-full mt-2 z-50 w-[340px] max-h-[70vh] overflow-y-auto rounded-md border border-secondary bg-base-200 p-3 shadow-lg"
-                        >
-                            <ShortcutsPanel />
-                        </div>
-                    </div>
-                    <Button
-                        v-if="!readonly"
-                        secondary
-                        filled
-                        :active="codePanelOpen"
-                        :title="$t('editor.exportCodeTip')"
-                        @click="codePanelOpen = !codePanelOpen"
-                    >
-                        <Icon
-                            type="code"
-                            sm
-                        />
-                        {{ $t('editor.exportCode') }}
-                    </Button>
-                </div>
             </div>
             <div
                 v-if="!isScreenLoaded && !isScreenNotFound"
@@ -395,6 +337,7 @@ function onMouseClick() {
                     :readonly="readonly"
                     @close="codePanelOpen = false"
                     @copied="onCodeCopied"
+                    @exported="onCodeExported"
                 />
             </div>
         </template>
@@ -451,23 +394,6 @@ function onMouseClick() {
     grid-area: 3 / 3 / 4 / 5;
     width: 100%;
     min-height: 0;
-}
-
-.fui-editor__icon-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 9999px;
-    border: none;
-    background: transparent;
-    color: var(--primary-color);
-    cursor: pointer;
-}
-
-.fui-editor__icon-btn:hover {
-    background: #222;
 }
 
 .fui-editor__canvas {
